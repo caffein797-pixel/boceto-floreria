@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto florería</title>
+<meta name="claude:search" content="Boceto navegable del sitio web de una florería. Tiene un carrusel de ramos, un catálogo para pedir por WhatsApp, una página de eventos, contacto con mapa y un recorrido animado con scroll que va del campo al taller y termina con una pareja recibiendo un ramo. Colores rosa y verde salvia con dibujos provisionales.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<!--
+  =====================================================================
+  BOCETO DEL SITIO DE LA FLORERÍA
+  =====================================================================
+  Todo vive en este archivo para que sea fácil de mover a tu repositorio.
+  Busca estas marcas para encontrar cada parte:
+
+    CONFIGURACIÓN ............ número de WhatsApp, fotos y dibujos (PNG)
+    PÁGINA: INICIO ........... carrusel + "El mercadito"
+    PÁGINA: NOSOTROS ......... el recorrido con scroll (escenas 1 a 7)
+    PÁGINA: EVENTOS
+    PÁGINA: CONTACTO
+    TIEMPOS DEL RECORRIDO .... cuándo pasa cada cosa al hacer scroll
+    TEXTOS DE LAS PAUSAS ..... los 4 textos que aparecen en las pausas
+    ESCENA 1 ... ESCENA 7 .... cada escena, en el HTML y en el JavaScript
+
+  Para poner tus ilustraciones: en CONFIGURACIÓN > ILUSTRACIONES escribe
+  la ruta de tu PNG junto al nombre de la capa, por ejemplo
+    'flores-1': 'img/flores-1.png',
+  Mientras esté vacío ('') se dibuja un boceto provisional.
+  Dibuja las capas que llenan pantalla a 1600 x 900 px (16:9), con fondo
+  transparente cuando tengan otra capa detrás.
+  =====================================================================
+-->
+<style>
+:root{color-scheme:light;
+  /* PALETA de la marca (cámbiala aquí y cambia toda la página) */
+  --verde:#334530;      /* verde bosque: barra de arriba, títulos y texto */
+  --verde2:#4A5D46;     /* verde más claro */
+  --vino:#8C4A58;       /* botones y precios (siempre con letra blanca) */
+  --rosa:#FDAAB9;       /* rosa claro: acentos (siempre con letra oscura encima) */
+  --terciario:#563843;  /* vino oscuro: texto del aviso */
+  --bg:#FFF8F0;         /* crema: fondo de la página */
+  --suave:#F3EDE5;      /* crema más oscuro: tarjetas y franjas */
+  --suave2:#F9F3EB;     /* crema intermedio: fondo de algunas fotos */
+  --variante:#E0E4DA;   /* verde grisáceo claro: fondo del carrusel y de otras fotos */
+  --ink:var(--verde);--ink2:#747870;--borde:#C4C8BF;
+  --rosa2:var(--vino);--rosabg:var(--suave);--salvia2:var(--verde)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em;color:var(--verde)}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(28px,4.4vw,42px)}h3{font-size:21px}
+p{margin:0 0 1em}a{color:inherit}img{display:block;max-width:100%}
+.ancho{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.nota{font-size:13px;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--rosa2);color:#fff;font:700 16px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.claro{background:var(--rosa);color:var(--verde)}
+.btn svg{width:20px;height:20px;flex:none}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--salvia2);outline-offset:2px}
+
+/* ---------- Barra de arriba con las 4 pestañas ---------- */
+header{position:sticky;top:0;z-index:30;background:var(--verde);color:var(--bg)}
+header .ancho{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;min-height:64px;padding-block:8px}
+.logo{font:600 25px Fraunces,serif;text-decoration:none;color:var(--rosa);display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;position:relative}
+nav a{text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700;min-height:44px;display:flex;align-items:center;position:relative;z-index:1;transition:color .35s}
+nav a[aria-current=page]{background:var(--rosa);color:var(--verde)}
+/* la cápsula rosa: se desliza a la pestaña que eliges (con ella, la pestaña activa ya no lleva fondo propio) */
+.capsula{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--rosa);transition:transform .45s cubic-bezier(.65,0,.35,1),width .45s cubic-bezier(.65,0,.35,1),height .45s;pointer-events:none}
+nav.con-capsula a[aria-current=page]{background:none}
+@media(prefers-reduced-motion:reduce){.capsula{transition:none}}
+@media(max-width:560px){nav{margin-left:0;width:100%;justify-content:space-between}nav a{padding:10px 9px;font-size:15px}}
+.aviso{background:var(--suave);color:var(--terciario);font-size:14px;text-align:center;padding:6px 16px}
+main>section{display:none}main>section.activa{display:block}
+
+/* ---------- INICIO: carrusel ---------- */
+.carrusel{position:relative;background:var(--variante)}
+.pista{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pista::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;height:min(74vh,660px);position:relative}
+.slide img{width:100%;height:100%;object-fit:cover}
+.hero{position:absolute;left:clamp(16px,6vw,80px);bottom:clamp(56px,10vh,90px);max-width:min(500px,calc(100% - 32px));background:#fff;color:var(--verde);border-radius:20px;padding:22px 24px;box-shadow:0 10px 40px #0001}
+.hero p{color:var(--ink2)}
+.flecha{position:absolute;top:45%;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--verde);font-size:24px;cursor:pointer;box-shadow:0 4px 16px #0002}
+.flecha.izq{left:12px}.flecha.der{right:12px}
+.puntos{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:8px}
+.puntos button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#fff6;padding:0;cursor:pointer}
+.puntos button[aria-current=true]{background:var(--rosa2);border-color:var(--rosa2)}
+
+/* ---------- INICIO: el mercadito ---------- */
+.bloque{padding:clamp(40px,7vw,80px) 0}
+.rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.5vw,36px)}   /* 3 ramos por fila; en celular 2 (abajo) */
+#mercadito .ancho{max-width:1600px}   /* el mercadito ocupa más del ancho de la pantalla que el resto */
+@media(max-width:600px){.rejilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.prod div{padding:10px 11px 12px}.prod h3{font-size:16px}.prod p{font-size:13px}.pie .btn{padding:8px 12px;font-size:13px}}
+.prod{background:var(--suave);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.prod img{aspect-ratio:4/5;width:100%;object-fit:cover}
+.prod div{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.prod p{color:var(--ink2);flex:1}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.precio{font:600 22px Fraunces,serif;color:var(--rosa2)}
+
+/* ---------- NOSOTROS: el recorrido ---------- */
+.intro{background:var(--suave);padding:clamp(36px,6vw,64px) 0}
+.historia{position:relative}
+.escenario{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#fff;container-type:size}
+.escena{position:absolute;inset:0;opacity:0;overflow:hidden}
+/* El "marco" es el lienzo de 16:9 donde van todas las capas. */
+.marco{position:absolute;left:50%;top:50%;width:max(100cqw,min(177.78cqh,190cqw));aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.cam{position:absolute;inset:0}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.grupo{position:absolute;inset:0}
+.tira{position:absolute;left:0;width:100%;object-fit:fill}
+.piso{position:absolute;left:0;width:100%;bottom:-300%}
+[data-prof]{transform-origin:66% 55%}
+.obj{position:absolute}
+.obj img{width:100%;position:relative}
+.obj .rosa{position:absolute;inset:0;opacity:0}
+.obj .detras{position:absolute}
+.negro{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.titular{position:absolute;left:50%;top:clamp(80px,16%,150px);width:min(900px,calc(100% - 32px));text-align:center;font:600 clamp(34px,7vw,64px)/1.05 Fraunces,Georgia,serif;color:var(--vino);text-shadow:0 2px 18px #fff,0 0 4px #fff;margin:0;pointer-events:none;opacity:0;transform:translate(-50%,-150%)}
+.pausa{position:absolute;left:50%;top:clamp(76px,12%,140px);transform:translateX(-50%);width:min(620px,calc(100% - 32px));text-align:center;background:#fff;color:var(--verde);border-radius:22px;padding:20px 24px;box-shadow:0 12px 40px #0002;opacity:0;pointer-events:none}
+.pausa h2{margin:0 0 .25em;color:var(--vino)}
+.pausa p{margin:0;color:var(--ink2)}
+@media(max-width:600px){.pausa{top:auto;bottom:72px;width:min(280px,calc(100% - 32px));padding:9px 14px;border-radius:16px}.pausa h2{font-size:21px}.pausa p{font-size:13px;line-height:1.35}}  /* en celular las tarjetas de pausa van más chicas y abajo, para no tapar al granjero */
+.barra{position:absolute;left:0;bottom:0;height:5px;background:var(--rosa2);width:0}
+.pista-scroll{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:var(--verde);border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:0 4px 16px #0002;pointer-events:none}
+.herr{position:absolute;right:12px;bottom:16px;z-index:5}
+.herr button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--borde);background:#fffd;color:var(--verde);font:600 14px "Nunito Sans",sans-serif;cursor:pointer}
+.cierre{padding:clamp(40px,7vw,80px) 0;text-align:center}
+.cierre p{max-width:620px;margin:0 auto 1.2em;color:var(--ink2)}
+
+/* ---------- EVENTOS ---------- */
+.evento{display:grid;grid-template-columns:minmax(0,1fr);background:var(--suave);border-radius:20px;overflow:hidden}
+.evento img{aspect-ratio:16/10;width:100%;object-fit:cover}
+.evento div{padding:18px}
+.evento p{color:var(--ink2)}
+
+/* ---------- CONTACTO ---------- */
+.contacto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:start}
+.datos{display:grid;gap:14px}
+.dato{background:var(--suave);border-radius:16px;padding:16px 18px}
+.dato b{display:block;font-size:14px;color:var(--ink2);font-weight:700}
+.mapa{border-radius:20px;overflow:hidden;border:1px solid var(--borde)}
+.mapa img{width:100%;aspect-ratio:4/3;object-fit:cover}
+footer{border-top:1px solid var(--borde);padding:28px 0;color:var(--ink2);font-size:14px}
+footer .ancho{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){.pista{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ancho">
+    <a class="logo" href="#inicio"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FDAAB9"><circle cx="20" cy="10" r="7"/><circle cx="29.5" cy="17" r="7"/><circle cx="26" cy="28" r="7"/><circle cx="14" cy="28" r="7"/><circle cx="10.5" cy="17" r="7"/></g><circle cx="20" cy="20" r="5" fill="#8C4A58"/></svg>Florería</a>
+    <!-- Las 4 pestañas. Cada una abre una sección de <main> por su #nombre. -->
+    <nav aria-label="Secciones">
+      <span class="capsula" aria-hidden="true"></span>
+      <a href="#inicio">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#eventos">Eventos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+<div class="aviso">Boceto: fotos, dibujos, precios, textos y el número de WhatsApp son de ejemplo.</div>
+
+<main>
+<!-- =====================================================================
+     PÁGINA: INICIO
+     ===================================================================== -->
+<section id="inicio">
+  <!-- CARRUSEL: las fotos se ponen en CONFIGURACIÓN > FOTOS_CARRUSEL -->
+  <div class="carrusel">
+    <div class="pista" id="pista" tabindex="0" aria-label="Fotos de ramos"></div>
+    <div class="hero">
+      <h1>Ramos hechos a mano, del campo a tu puerta</h1>
+      <p>Elige tu ramo y pídelo por WhatsApp.</p>
+      <button class="btn" id="verMercadito" type="button">Ver el mercadito</button>
+    </div>
+    <button class="flecha izq" id="ant" type="button" aria-label="Foto anterior">‹</button>
+    <button class="flecha der" id="sig" type="button" aria-label="Foto siguiente">›</button>
+    <div class="puntos" id="puntos"></div>
+  </div>
+
+  <!-- EL MERCADITO: los ramos se editan en CONFIGURACIÓN > PRODUCTOS -->
+  <div class="bloque" id="mercadito">
+    <div class="ancho">
+      <h2>El mercadito</h2>
+      <p class="nota">Toca "Pedir por WhatsApp" y se abre el chat con el nombre del ramo ya escrito.</p>
+      <div class="rejilla" id="productos"></div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     PÁGINA: NOSOTROS (el recorrido con scroll)
+     Cada ESCENA es una capa que se prende y se apaga. Dentro de cada una:
+       .marco = lienzo de 16:9, .cam = la "cámara" (hace zoom y se mueve),
+       img con data-capa = una ilustración tuya (cámbiala en CONFIGURACIÓN).
+     Los movimientos están en el JavaScript, buscando "ESCENA 1", etc.
+     ===================================================================== -->
+<section id="nosotros">
+  <div class="intro">
+    <div class="ancho">
+      <h1>Nosotros</h1>
+      <p>Así llega cada flor hasta tus manos. Baja despacio para ver el recorrido.</p>
+      <p class="nota">Los dibujos son provisionales: cada uno lleva el nombre de la capa que vas a dibujar.</p>
+    </div>
+  </div>
+
+  <div class="historia" id="historia">
+    <div class="escenario" id="escenario">
+
+      <!-- ===================== ESCENA 1 y 2: EL CAMPO Y EL GRANJERO =====================
+           Escena 1: la cámara avanza por 12 capas de campo, atraviesa 5 capas de flores
+           y se detiene frente a la flor rosa, que todavía es chiquita.
+           Escena 2: sale el granjero, la cámara se acerca a su mano y corta la flor rosa.
+           Alza la flor con su propio brazo y la cámara la sigue hacia arriba. Cuando el brazo
+           va como a 45° la cámara le hace zoom y todo lo demás (sol, sombrero, granjero, campo)
+           se hace a un lado y sale de la pantalla: solo quedan la flor, su brazo y el cielo
+           (ZOOM A LA ROSA, en el JavaScript). Luego la suelta y la flor cae en una canastita
+           que está sobre una mesita (LA FLOR CAE A LA CANASTA). Lo que toca la flor se vuelve rosa. -->
+      <div class="escena" data-id="e1" style="background:linear-gradient(#fff 0 50%,#7f9a7b 50%)">
+        <div class="marco" data-id="m1">
+          <div class="cam" data-id="cam1" style="transform-origin:66% 55%">
+            <!-- LAS 17 CAPAS DEL CAMPO, del fondo al frente.
+                 data-prof = qué tan lejos está la capa de la cámara.
+                 Entre más chico el número, más cerca está, más rápido crece y antes sale de la pantalla.
+                 Las capas de flores son UNA sola imagen cada una (una tira con muchas flores) más
+                 un color sólido debajo. Se configuran en TIRAS_DE_FLORES, en el JavaScript.
+                 Ritmo (PASOS_CAMPO): flores-1 a flores-6 pasan una por una, cada vez más seguido,
+                 y la cámara se detiene frente a flores-rosa y flores-junto-rosa.
+                 El fondo (cielo, montañas, colinas, árboles) casi no crece: se abre un poco a los lados
+                 (efecto vértigo, en VERTIGO_... del JavaScript). -->
+            <!-- CAPA: cielo -->
+            <img class="full" data-capa="cielo" data-id="fondoCielo" alt="">
+            <!-- CAPA: sol (el sol y las nubes; se hacen a un lado durante el zoom a la flor) -->
+            <img class="full" data-capa="sol" data-id="sol" alt="">
+            <!-- CAMPO DE ATRÁS: baja y sale de la pantalla durante el zoom a la flor -->
+            <div class="grupo" data-id="campoAtras">
+            <!-- CAPA: montanas-lejos (las más pálidas, casi no se mueven) -->
+            <img class="full" data-capa="montanas-lejos" data-id="fondoLejos" alt="">
+            <!-- CAPA: montanas-cerca -->
+            <img class="full" data-capa="montanas-cerca" data-id="fondoCerca" alt="">
+            <!-- CAPA: colinas -->
+            <img class="full" data-capa="colinas" data-id="fondoColinas" alt="">
+            <!-- CAPA: arboles (una fila de árboles en el horizonte) -->
+            <img class="full" data-capa="arboles" data-id="fondoArboles" alt="">
+            <!-- CAPA: flores-fondo (flores detrás de la rosa; no se mueve) -->
+            <div class="grupo" data-tira="flores-fondo"></div>
+            <!-- CAPA: flores-junto-rosa (la capa pegada detrás de la rosa) -->
+            <div class="grupo" data-tira="flores-junto-rosa"></div>
+            </div><!-- fin de CAMPO DE ATRÁS -->
+            <!-- GRANJERO / granjero-rosa: está detrás de flores-rosa y sale de entre esas flores -->
+            <div class="obj" data-id="granjero" style="left:51.9%;top:23.8%;width:16%;opacity:0">
+              <!-- su cuerpo (sin el brazo): se hace a un lado durante el zoom a la flor -->
+              <div data-id="cuerpo" style="position:relative">
+                <img data-capa="granjero" alt=""><img class="rosa" data-capa="granjero-rosa" alt="">
+              </div>
+              <!-- BRAZO del granjero (el que está junto a la flor). Va aparte del cuerpo para que
+                   gire desde el hombro: primero baja hacia la flor y luego la alza.
+                   brazo-granjero = la manga, de hombro a muñeca, acostada (200 x 40).
+                   mano-granjero = su mano (50 x 50), que va en la punta del brazo. -->
+              <div class="obj" data-id="brazo" style="left:59.7%;top:42.1%;width:83%;transform-origin:10% 50%">
+                <img data-capa="brazo-granjero" alt=""><img class="rosa" data-capa="brazo-granjero-rosa" alt="">
+              </div>
+              <img class="obj" data-capa="mano-granjero" data-id="manoGranjero" style="position:absolute;width:15.6%" alt="">
+            </div>
+            <!-- CAMPO DE ENFRENTE: baja y sale de la pantalla durante el zoom a la flor -->
+            <div class="grupo" data-id="campoDelante">
+            <!-- FLOR ROSA en el campo: chiquita, del tamaño de sus vecinas. Va detrás de flores-rosa,
+                 así que su tallo queda escondido y solo se asoma la cabeza. -->
+            <div class="grupo" data-prof="7">
+              <img class="obj" data-capa="flor-rosa" data-id="florCampo" style="left:65.6%;top:54.44%;width:.78%" alt="">
+            </div>
+            <!-- CAPA: flores-rosa (el campo donde vive la flor rosa) -->
+            <div class="grupo" data-tira="flores-rosa"></div>
+            <!-- FLORES SUELTAS alrededor de la flor rosa: cada una es su propia imagen (flor-blanca),
+                 para que se vean nítidas de cerca y se abran a los lados cuando el granjero alza la flor -->
+            <div class="grupo" data-prof="7" id="floresSueltas"></div>
+            <!-- CAPAS: flores-6 a flores-1 (las que la cámara atraviesa una por una).
+                 Se crean desde TIRAS_DE_FLORES. -->
+            <div class="grupo" id="tirasDelante"></div>
+            </div><!-- fin de CAMPO DE ENFRENTE -->
+            <!-- FLOR ROSA en la mano: ya grande. Sube con la mano del granjero, la cámara le
+                 hace zoom -->
+            <img class="obj" data-capa="flor-rosa" data-id="florMano" style="left:62.6%;top:50.2%;width:6.8%;transform-origin:50% 22%;opacity:0;z-index:3" alt="">
+          </div>
+        </div>
+        <!-- LA FLOR CAE A LA CANASTA: va encima de todo.
+             Cuando el zoom termina, el granjero suelta la flor y retira el brazo, la flor cae y
+             sube la canasta, que ya va en la caja del camión (de pollero). Luego la cámara se aleja
+             hasta que el camión queda igual que en la escena 3. Se acomoda solo al tamaño de la pantalla. -->
+        <div data-id="caida" style="position:absolute;inset:0;pointer-events:none;opacity:0">
+          <!-- el ENTORNO EN 3D detrás (y delante) del camión mientras cae la flor, pegado al camión -->
+          <canvas data-id="entornoCaidaFondo" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+          <!-- LÍNEAS DE VELOCIDAD: salen arriba de la flor mientras cae (se crean en el JavaScript) -->
+          <div data-id="lineasCaida" style="position:absolute;inset:0"></div>
+          <img data-capa="flor-rosa" data-id="florCae" style="position:absolute;left:0;top:0;max-width:none;transform-origin:50% 21.8%" alt="">
+          <!-- CANASTA / canasta-rosa (ya llena), en la caja del camión, detrás de su costado.
+               Va aparte del camión para que se vea nítida de cerca. -->
+          <div class="obj" data-id="canasta" style="left:0;top:0">
+            <img data-capa="canasta" alt=""><img class="rosa" data-capa="canasta-rosa" alt="">
+          </div>
+          <div data-id="camionCaida" style="position:absolute;left:0;top:0;transform-origin:0 0">
+            <!-- CAMIÓN (el mismo camion-lado de la escena 3) -->
+            <img data-capa="camion-lado" style="position:absolute;left:0;top:0;width:100%;max-width:none" alt="">
+            <img data-capa="camion-lado-rosa" data-id="camionCaidaRosa" style="position:absolute;left:0;top:0;width:100%;max-width:none;opacity:0" alt="">
+          </div>
+          <canvas data-id="entornoCaidaFrente" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+        </div>
+      </div>
+
+      <!-- ===================== ESCENA 3: EL CAMIÓN DE LADO =====================
+           La canasta ya viene en la caja del camión (sobresale), el camión se vuelve rosa y
+           luego, ya quieto, el dibujo 2D se cambia por un CAMIÓN EN 3D (cabina, caja con barandal,
+           llantas y la canasta con flores) visto con cámara ortográfica (sin puntos de fuga), así que
+           se ve igual que el dibujo. La cámara sube hasta verlo desde arriba y ahí entra la escena 4 en 2D. -->
+      <div class="escena" data-id="e2" style="background:#fff">
+        <!-- ENTORNO EN 3D detrás del camión (carretera, campos, árboles y montañas; se dibuja en el JavaScript, buscando ENTORNO) -->
+        <canvas data-id="entornoFondo" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+        <div class="marco">
+          <div class="cam" data-id="cam2" style="transform-origin:50% 60%">
+            <!-- CAPA: horizonte (cielo, campo y carretera) -->
+            <img class="full" data-capa="horizonte" data-id="horizonteImg" style="display:none" alt="">
+            <!-- EL CAMIÓN EN 2D (de lado, con su carga). Se esconde cuando entra el camión en 3D. -->
+            <div class="grupo" data-id="caraLado">
+            <!-- CAPA: canasta-rosa + flor-rosa (la carga, ya en la caja del camión; va detrás del costado del camión) -->
+            <div class="obj" data-id="carga" style="left:35%;top:58.67%;width:8%">
+              <img class="detras" data-capa="flor-rosa" style="left:43.2%;top:12.7%;width:13.6%;transform-origin:50% 21.8%;transform:rotate(40deg)" alt="">
+              <img data-capa="canasta-rosa" alt="">
+            </div>
+            <!-- CAPA: camion-lado / camion-lado-rosa -->
+            <div class="obj" data-id="camionLado" style="left:30%;top:44%;width:40%">
+              <img data-capa="camion-lado" alt=""><img class="rosa" data-capa="camion-lado-rosa" alt="">
+            </div>
+            </div><!-- fin de EL CAMIÓN EN 2D -->
+          </div>
+        </div>
+        <!-- CAMIÓN EN 3D (se dibuja en el JavaScript, buscando CAMIÓN EN 3D) -->
+        <canvas data-id="camion3d" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none"></canvas>
+        <!-- ENTORNO EN 3D delante del camión (los árboles de este lado de la carretera) -->
+        <canvas data-id="entornoFrente" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+      </div>
+
+      <!-- ===================== ESCENA 4: EL CAMIÓN VISTO DESDE ARRIBA =====================
+           Vista de dron. PAUSA 2 con el camión en el centro. Luego sale por la derecha,
+           el campo se vuelve ciudad y el camión regresa por la izquierda. -->
+      <div class="escena" data-id="e3" style="background:#cbd8c7">
+        <!-- el mismo ENTORNO EN 3D visto desde arriba (así cuadra con la cámara que sube); cubre toda la pantalla -->
+        <canvas data-id="entornoArriba" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+        <div class="marco">
+          <div class="cam" data-id="cam3" style="transform-origin:50% 50%">
+            <!-- CAPA: campo-arriba (el campo visto desde arriba) -->
+            <img class="full" data-capa="campo-arriba" data-id="campoImg" style="display:none" alt="">
+            <!-- CAPA: ciudad-arriba (aparece encima del campo) -->
+            <div class="full" data-id="ciudad" style="opacity:0;overflow:hidden">
+              <!-- dos copias seguidas, para que la ciudad avance con el camino sin que se acabe -->
+              <div data-id="ciudadTira" style="position:absolute;left:0;top:0;width:200%;height:100%;display:flex">
+                <img data-capa="ciudad-arriba" style="width:50%;height:100%" alt=""><img data-capa="ciudad-arriba" style="width:50%;height:100%" alt="">
+              </div>
+            </div>
+            <!-- CAPA: camion-arriba-rosa -->
+            <img class="obj" data-capa="camion-arriba-rosa" data-id="camionArriba" style="left:41%;top:38%;width:18%" alt="">
+            <!-- LÍNEAS DE VELOCIDAD detrás del camión cuando arranca y se va (se crean en el JavaScript) -->
+            <div data-id="lineasCamion" style="position:absolute;inset:0;pointer-events:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== ESCENA 5: EL CAMIÓN DE FRENTE =====================
+           La cámara baja a la carretera, el camión viene de frente, pasa encima
+           de la cámara y todo se va a negro. -->
+      <div class="escena" data-id="e4" style="background:linear-gradient(#fff 0 58%,#e9ede7 58%)">
+        <div class="marco">
+          <div class="cam" data-id="cam4" style="transform-origin:50% 62%">
+            <!-- CAPA: carretera-frente -->
+            <img class="full" data-capa="carretera-frente" alt="">
+            <!-- CAPA: camion-frente-rosa (crece hasta tapar todo) -->
+            <img class="obj" data-capa="camion-frente-rosa" data-id="frente" style="left:50%;top:62%;width:30%;transform-origin:50% 50%" alt="">
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== ESCENA 5b: LA ENTREGA EN LA PUERTA DE ATRÁS =====================
+           Después del negro: el camión rosa llega a la puerta de atrás de la florería, el repartidor baja la
+           canasta y se la da a la florista. Todo lo que toca la rosa se vuelve rosa. La florista entra y
+           corta directo al taller (ya a todo color): ella entra desde la izquierda con la canasta. -->
+      <div class="escena" data-id="eEntrega" style="background:#fff;opacity:0">
+        <div class="marco">
+          <div class="cam" data-id="camEntrega" style="transform-origin:73.75% 66%">
+            <!-- CAPAS del estacionamiento interno (se mueven a distinta velocidad mientras entra el camión) -->
+            <img data-capa="entrega-lejos" data-id="capaLejos" style="position:absolute;top:0;left:-68.75%;width:168.75%;height:100%;max-width:none" alt="">
+            <img data-capa="entrega-medio" data-id="capaMedio" style="position:absolute;top:0;left:-68.75%;width:168.75%;height:100%;max-width:none" alt="">
+            <img data-capa="entrega-pared" data-id="capaPared" style="position:absolute;top:0;left:-68.75%;width:168.75%;height:100%;max-width:none" alt="">
+            <!-- la canasta con la rosa: detrás del costado del camión mientras va en la caja -->
+            <div class="obj" data-id="cargaEntrega" style="left:0;top:0;width:8%;z-index:1">
+              <img class="detras" data-capa="flor-rosa" style="left:43.2%;top:12.7%;width:13.6%;transform-origin:50% 21.8%;transform:rotate(40deg)" alt="">
+              <img data-capa="canasta-rosa" alt="">
+            </div>
+            <!-- CAPA: camion-lado-rosa (el mismo camión de la escena 3) -->
+            <div class="obj" data-id="camionEntrega" style="left:0;top:0;width:40%;z-index:2">
+              <img data-capa="camion-lado-rosa" alt="">
+            </div>
+            <!-- CAPA: repartidor / repartidor-rosa (el chofer; se vuelve rosa al tocar la canasta) -->
+            <div class="obj" data-id="repartidor" style="left:0;top:0;width:7.5%;z-index:3;opacity:0">
+              <img data-capa="repartidor" alt=""><img class="rosa" data-capa="repartidor-rosa" alt="">
+            </div>
+            <!-- CAPA: florista / florista-rosa (recibe la canasta; se vuelve rosa al tocarla) -->
+            <div class="obj" data-id="receptora" style="left:73.75%;top:53.8%;width:7.5%;z-index:3">
+              <img data-capa="florista" alt=""><img class="rosa" data-capa="florista-rosa" alt="">
+            </div>
+            <img data-capa="entrega-frente" data-id="capaFrente" style="position:absolute;top:0;left:-68.75%;width:168.75%;height:100%;max-width:none;z-index:5" alt="">
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== ESCENA 7 y 8: EL TALLER Y LA PAREJA =====================
+           El taller en capas, ya a color (fondo con repisas y la puerta de la tienda, ayudantes, mesa, lo de enfrente).
+           Escena 7: la florista entra desde la izquierda con la canasta, la deja en la mesa, zoom a la rosa y el ramo.
+           Escena 8: la pareja entra sin color por la puerta de la tienda; con el ramo su ropa se llena de color. -->
+      <div class="escena" data-id="e5" style="background:linear-gradient(#fff 0 70%,#e6ede3 70%)">
+        <div class="marco">
+          <div class="cam" data-id="cam5" style="transform-origin:32.2% 62%">
+            <!-- EL TALLER EN CAPAS (ya a todo color): fondo con repisas y la puerta de la tienda, ayudantes, mesa, florista y lo de enfrente -->
+            <img class="full" data-capa="taller-fondo" alt="">
+            <img class="obj" data-capa="ayudante-1" style="left:37.25%;top:38.6%;width:12.98%" alt="">
+            <img class="obj" data-capa="ayudante-2" style="left:51.6%;top:38.6%;width:12.98%" alt="">
+            <img class="full" data-capa="taller-mesa" alt="">
+            <!-- CAPA: florista-rosa (ya rosa: tocó la rosa en la entrega) -->
+            <div class="obj" data-id="trabajadora" style="left:16.2%;top:43.1%;width:15.1%;z-index:2">
+              <img data-capa="florista" alt=""><img class="rosa" data-capa="florista-rosa" alt="">
+            </div>
+            <!-- CAPA: canasta-rosa + flor-rosa (la que trajo la florista, sobre la mesa) -->
+            <div class="obj" data-id="paquete" style="left:27.5%;top:55.6%;width:9.4%;z-index:2">
+              <img class="detras" data-capa="flor-rosa" style="left:43.2%;top:12.7%;width:13.6%;transform-origin:50% 21.8%;transform:rotate(40deg)" alt="">
+              <img data-capa="canasta-rosa" alt="">
+            </div>
+            <!-- CAPA: ramo-final (el ramo con la rosa: la florista lo arma y se lo da a la pareja) -->
+            <img class="obj" data-capa="ramo-final" data-id="ramoFinal" style="left:30%;top:47%;width:6%;opacity:0;z-index:3" alt="">
+            <!-- CAPA: pareja / pareja-color (entran por la puerta de la tienda sin color; con el ramo se llenan de color) -->
+            <div class="obj" data-id="pareja" style="left:75.5%;top:43.1%;width:22.2%;opacity:0;z-index:2">
+              <img data-capa="pareja" alt=""><img class="rosa" data-capa="pareja-color" alt="">
+            </div>
+            <img class="full" data-capa="taller-frente" style="z-index:4" alt="">
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla negra (cuando el camión pasa encima de la cámara) -->
+      <div class="negro" data-id="negro"></div>
+
+      <!-- TITULAR DEL CAMPO: baja cuando llega la capa 3 (el texto se cambia en TITULAR_CAMPO) -->
+      <h2 class="titular" data-id="titular"></h2>
+      <!-- TITULAR DEL CAMINO: baja mientras el camión maneja (el texto se cambia en TITULAR_CAMINO) -->
+      <h2 class="titular" data-id="titularCamino"></h2>
+      <!-- AVE: cruza pegada a la cámara y tapa la vista un instante; detrás cambia de la vista de arriba al camión de frente -->
+      <svg data-id="ave" viewBox="0 0 1000 1000" style="position:absolute;left:0;top:0;width:10px;height:10px;display:none;pointer-events:none;z-index:6;overflow:visible">
+        <g data-id="alaArriba"><path d="M560 460 Q470 140 170 20 Q330 250 400 470Z" fill="#6f866c"/></g>
+        <g data-id="alaAbajo"><path d="M560 540 Q470 860 170 980 Q330 750 400 530Z" fill="#6f866c"/></g>
+        <path d="M770 500 L990 390 L955 500 L990 610Z" fill="#3a463d"/>
+        <ellipse cx="500" cy="500" rx="300" ry="220" fill="#3a463d"/>
+        <circle cx="230" cy="500" r="120" fill="#3a463d"/>
+        <path d="M130 470 L40 500 L130 530Z" fill="#FDAAB9"/>
+        <circle cx="190" cy="455" r="16" fill="#fff"/>
+      </svg>
+
+      <!-- TEXTOS DE LAS PAUSAS: se crean aquí desde el JavaScript (busca TEXTOS DE LAS PAUSAS) -->
+      <div id="pausas"></div>
+
+      <div class="pista-scroll" data-id="pistaScroll">Baja para empezar ↓</div>
+      <div class="herr"><button type="button" id="nombres">Ocultar nombres de capas</button></div>
+      <div class="barra" data-id="barra"></div>
+    </div>
+  </div>
+
+  <div class="cierre">
+    <div class="ancho">
+      <h2>Así llega cada ramo a tus manos</h2>
+      <p>Texto de ejemplo: aquí puedes contar quiénes son, desde cuándo trabajan y qué los hace distintos.</p>
+      <a class="btn" href="#inicio">Ir al mercadito</a>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     PÁGINA: EVENTOS (las tarjetas se editan en CONFIGURACIÓN > EVENTOS)
+     ===================================================================== -->
+<section id="eventos">
+  <div class="intro">
+    <div class="ancho">
+      <h1>Eventos</h1>
+      <p>Flores para bodas, XV años y todo lo que quieras celebrar. Cotiza por WhatsApp.</p>
+    </div>
+  </div>
+  <div class="bloque"><div class="ancho"><div class="rejilla" id="listaEventos"></div></div></div>
+</section>
+
+<!-- =====================================================================
+     PÁGINA: CONTACTO
+     ===================================================================== -->
+<section id="contacto">
+  <div class="intro">
+    <div class="ancho">
+      <h1>Contacto</h1>
+      <p>Escríbenos por WhatsApp o visítanos en la tienda.</p>
+    </div>
+  </div>
+  <div class="bloque">
+    <div class="ancho contacto">
+      <div class="datos">
+        <div class="dato"><b>WhatsApp</b><span id="numeroTexto"></span><br><br><a class="btn" id="waContacto" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
+        <div class="dato"><b>Dirección</b>Calle de ejemplo 123, Colonia de ejemplo, Ciudad de México</div>
+        <div class="dato"><b>Horario</b>Lunes a sábado de 9:00 a 19:00<br>Domingo de 10:00 a 15:00</div>
+      </div>
+      <!-- MAPA: en tu sitio real cambia esta imagen por el <iframe> que da Google Maps
+           en "Compartir > Insertar un mapa". Aquí no se puede mostrar un mapa real. -->
+      <div class="mapa"><img data-capa="mapa" alt="Mapa de ejemplo"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="ancho"><span>Florería · boceto</span><span>WhatsApp de ejemplo, cámbialo en CONFIGURACIÓN</span></div></footer>
+
+<script>
+{
+// =====================================================================
+// GUÍA RÁPIDA: dónde cambiar cada cosa (busca el nombre con Ctrl+F)
+// ---------------------------------------------------------------------
+//  WHATSAPP ................ tu número para los pedidos
+//  TITULAR_CAMPO ........... "Cultivamos cada flor para ti" (el primer texto de Nosotros)
+//  TITULAR_CAMINO_DESCANSOS  "Del campo a la ciudad" (el texto del trayecto)
+//  DESCANSOS ............... dónde se detiene cada scroll, su título y cuántos segundos tarda
+//  TITULOS_TRAMO ........... textos que salen de paso, sin pausa ("Recibidas con cuidado", "Armados...")
+//  DESCANSOS_ACTIVOS ....... true = un scroll avanza solo hasta el siguiente descanso;
+//                            false = el scroll normal de antes (con las tarjetas blancas de PAUSAS)
+//  VERTIGO_... ............. el efecto de lente al acercarse a la rosa
+//  TIRAS_DE_FLORES ......... las capas de flores del campo del inicio
+//  ILUSTRACIONES ........... aquí pones tus PNG: cada capa usa el nombre que ves en pantalla
+//                            (por ejemplo taller-fondo.png); el botón "Ocultar nombres de capas"
+//                            quita esas etiquetas
+//  La lista de escenas, con sus tiempos, está más abajo, en "ESCENAS (en orden)".
+// =====================================================================
+
+// =====================================================================
+// CONFIGURACIÓN
+// =====================================================================
+
+// Tu número de WhatsApp con lada de país, sin espacios ni signos.
+// Este es FALSO; pon el tuyo (México: 52 + 10 dígitos, ej. 5215512345678).
+const WHATSAPP = '5210000000000';
+
+// Ilustraciones del recorrido. Pon la ruta de tu PNG o deja '' para el boceto.
+const ILUSTRACIONES = {
+  // ESCENA 1-2: el campo y el granjero
+  // Las 12 capas del campo, del fondo al frente:
+  'cielo': '', 'montanas-lejos': '', 'montanas-cerca': '', 'colinas': '', 'arboles': '',
+  'sol': '',                  // el sol y las nubes (se separan del cielo para poder moverlos)
+  'flores-fondo': '', 'flores-rosa': '', 'flores-9': '', 'flores-8': '', 'flores-7': '',
+  'flores-6': '', 'flores-5': '', 'flores-4': '', 'flores-3': '', 'flores-2': '', 'flores-1': '',
+  // OJO: las capas de flores NO son de 1600 x 900. Son tiras: un PNG ancho con
+  // muchas flores, de la medida que dice TIRAS_DE_FLORES (abajo). Debajo de la
+  // tira se pone sola una franja del color de la loma.
+
+  'flor-rosa': '',            // la flor especial (se usa en todas las escenas)
+  'flor-blanca': '',          // cada flor suelta alrededor de la flor rosa (con su tallo, de 2.4 x 3.9)
+  'granjero': '', 'granjero-rosa': '',
+  'brazo-granjero': '', 'brazo-granjero-rosa': '',   // su brazo, acostado: hombro a la izquierda (200 x 40)
+  'mano-granjero': '',        // su mano, la que agarra la flor rosa (50 x 50)
+  'canasta': '', 'canasta-rosa': '',
+  // ESCENA 3: el camión de lado
+  'horizonte': '', 'camion-lado': '', 'camion-lado-rosa': '',
+  // ESCENA 4: vista desde arriba
+  'campo-arriba': '', 'ciudad-arriba': '', 'camion-arriba-rosa': '',
+  // ESCENA 5: el camión de frente
+  'carretera-frente': '', 'camion-frente-rosa': '',
+  // ESCENA 6: la entrega en la puerta de proveedores
+  'entrega-lejos': '', 'entrega-medio': '', 'entrega-pared': '', 'entrega-frente': '',
+  'repartidor': '', 'repartidor-rosa': '', 'florista': '', 'florista-rosa': '',
+  // ESCENA 7-8: el taller y la pareja
+  'taller-fondo': '', 'taller-mesa': '', 'taller-frente': '', 'ayudante-1': '', 'ayudante-2': '', 'ramo-final': '',
+  'pareja': '', 'pareja-color': '',
+  // CONTACTO
+  'mapa': ''
+};
+
+// =====================================================================
+// TIRAS_DE_FLORES: las capas de flores del campo (escena 1).
+// Cada capa es UNA sola imagen con muchas flores (así pesa poco).
+//   arriba = dónde empieza la capa en la pantalla (0 arriba, 900 abajo)
+//   prof   = qué tan lejos está de la cámara (flores-1 está en 1, la rosa en 7)
+//   fija   = la capa no se mueve (el fondo)
+// El tamaño de las flores y el color salen solos de prof: lejos = chiquitas y pálidas.
+// Si dibujas tu PNG de una tira: 1600 de ancho, y que llegue hasta abajo de la pantalla.
+// =====================================================================
+const TIRAS_DE_FLORES = [
+  {nombre: 'flores-fondo',      arriba: 494, prof: 12, fija: true},  // fondo: no se mueve
+  {nombre: 'flores-junto-rosa', arriba: 497, prof: 7.5},             // las "dos capas" del final:
+  {nombre: 'flores-rosa',       arriba: 500, prof: 7},               // aquí vive la flor rosa
+  {nombre: 'flores-6',          arriba: 515, prof: 6},               // de aquí para abajo, la cámara las atraviesa
+  {nombre: 'flores-5',          arriba: 535, prof: 5},
+  {nombre: 'flores-4',          arriba: 562, prof: 4},
+  {nombre: 'flores-3',          arriba: 600, prof: 3},
+  {nombre: 'flores-2',          arriba: 660, prof: 2},
+  {nombre: 'flores-1',          arriba: 745, prof: 1}
+];
+// RITMO DEL CAMPO: cuántos scrolls hay entre que pasa una capa y la siguiente.
+// flores-1 pasa a los 3, flores-2 a los 3 siguientes, ... flores-6 al último 1.
+// Después, un paso más para llegar a la rosa.
+const PASOS_CAMPO = [3, 3, 3, 2, 1, 1];
+// TITULAR DEL CAMPO: empieza a bajar cuando flores-3 queda al frente y termina de
+// bajar cuando flores-3 pasa. Se va antes de la primera pausa.
+const TITULAR_CAMPO = 'Cultivamos cada flor para ti';   // texto de ejemplo, cámbialo aquí
+const TITULAR_CAMINO = 'Del campo, directo a tu puerta';
+// Con descansos, el titular del camino dice esto: baja con la canasta y se queda hasta antes del ave.
+const TITULAR_CAMINO_DESCANSOS = 'Del campo a la ciudad';   // baja mientras el camión maneja (texto de ejemplo, cámbialo aquí)
+const TITULAR_EN_CAPA = 3;
+
+// ---------- DESCANSOS ----------
+// Con un movimiento de la rueda (o un deslizón en celular) la animación avanza sola hasta el siguiente
+// descanso y ahí se detiene, con su título. Subir regresa al descanso anterior.
+// Para volver al scroll normal de antes, cambia esto a false.
+const DESCANSOS_ACTIVOS = true;
+// u = en qué punto de la historia se detiene (las mismas unidades de la lista de escenas de abajo, pero
+// contando la entrega: del taller en adelante va 20 más). titulo = el texto grande que aparece al llegar.
+// Los que dicen 'campo' y 'camino' usan los titulares que ya existen (TITULAR_CAMPO y TITULAR_CAMINO).
+const DESCANSOS = [   // cada movimiento de la rueda = un "scroll" = avanza al siguiente
+  {u: 0},
+  // 1-4: la flor rosa
+  {u: 'campo'},                                                    // 1. entre las flores
+  {u: 38.3,  titulo: 'Cortada a mano, una por una', segundos: 7, parejo: true},  // 3. toma la rosa, la alza y zoom a la rosa (de corrido, más despacio)
+  // el trayecto: de la canasta a la ciudad sigue de corrido, con "Del campo a la ciudad" (TITULAR_CAMINO_DESCANSOS)
+  {u: 84.7, segundos: 10, parejo: 'entorno', titulo: 'Directo a tu puerta', centro: true},   // 4. de la canasta hasta que el ave tapa la pantalla, de corrido y parejo; título al centro
+  // 11-13: la llegada y la entrega
+  {u: 101.2, segundos: 6, parejo: true},                          // 5. del ave, de frente (zigzag y tope), negro y hasta que se estaciona en proveedores
+  // 14-17: el taller y la pareja
+  {u: 129, segundos: 8, parejo: true},                             // 6. el chofer baja, le da la canasta, ella se mete, entra al taller y zoom a la rosa
+  {u: 170,   titulo: 'Para que tu historia se llene de color', segundos: 10, parejo: true},   // 7. arman el ramo, entra la pareja, se pinta de color y hasta el final
+];
+// Cuánto tarda en llegar al siguiente descanso: SEGUNDOS_BASE más SEGUNDOS_POR_PANTALLA por cada pantalla
+// de recorrido, sin pasar de SEGUNDOS_MAX. Si un descanso dice segundos, ese tramo (del anterior a él) tarda eso.
+// parejo: true = ese tramo avanza a la misma velocidad de principio a fin (sin arrancar ni frenar lento).
+// parejo: 'entorno' = igual, pero medido por lo que se mueve el paisaje: la carretera y la ciudad pasan siempre a la misma velocidad.
+// Títulos que no van con una pausa: aparecen y se van en un tramo de la historia (desde / hasta, en u).
+const TITULOS_TRAMO = [
+  {texto: 'Recibidas con cuidado', desde: 98, hasta: 108.2},   // desde que el camión entra a la bodega hasta que ella se mete con las flores
+  {texto: 'Armados especialmente para ti', desde: 131, hasta: 145},   // mientras arman el ramo, hasta que entra la pareja
+];
+const SEGUNDOS_BASE = 1.2, SEGUNDOS_POR_PANTALLA = .5, SEGUNDOS_MAX = 4;
+const VH_POR_PASO = 35;          // cuánto mide un "scroll" del campo (en % del alto de pantalla)
+const CAMARA_CAMPO_FIN = 6.2;    // dónde se detiene la cámara (la rosa está en 7)
+
+// Fotos del carrusel de Inicio (cambian solas cada 4.5 segundos).
+const FOTOS_CARRUSEL = [
+  {foto: '', colores: ['#FDAAB9', '#ffffff', '#8C4A58']},
+  {foto: '', colores: ['#ffffff', '#FED3DB', '#9fb39b']},
+  {foto: '', colores: ['#8C4A58', '#FDAAB9', '#f9d7e1']},
+  {foto: '', colores: ['#f2c94c', '#ffffff', '#FDAAB9']}
+];
+const SEGUNDOS_CARRUSEL = 4.5;
+
+// Ramos del mercadito (precios de ejemplo).
+const PRODUCTOS = [
+  {nombre: 'Rosa salvia', precio: 650, desc: 'Rosas rosas con eucalipto y follaje verde salvia.', foto: '', colores: ['#FDAAB9', '#ffffff', '#8C4A58']},
+  {nombre: 'Campo abierto', precio: 520, desc: 'Flores silvestres blancas, como recién cortadas.', foto: '', colores: ['#ffffff', '#e6ede3', '#FED3DB']},
+  {nombre: 'Dulce rosa', precio: 780, desc: 'Peonías y rosas en tonos rosa pastel.', foto: '', colores: ['#FED3DB', '#FDAAB9', '#fbe6ed']},
+  {nombre: 'Girasol y menta', precio: 480, desc: 'Girasoles con hojas verdes para alegrar el día.', foto: '', colores: ['#f2c94c', '#f7dc7e', '#ffffff']},
+  {nombre: 'Lavanda', precio: 560, desc: 'Lavanda y flores moradas con un toque blanco.', foto: '', colores: ['#8b6fc6', '#b9a6e3', '#ffffff']},
+  {nombre: 'Gran celebración', precio: 1200, desc: 'Un ramo grande con flores de temporada.', foto: '', colores: ['#8C4A58', '#f2c94c', '#8b6fc6', '#ffffff']}
+];
+
+// Tarjetas de la página Eventos.
+const EVENTOS = [
+  {titulo: 'Bodas', texto: 'Ramo de novia, centros de mesa y arreglos para la ceremonia.', foto: '', colores: ['#ffffff', '#FED3DB', '#e6ede3']},
+  {titulo: 'XV años', texto: 'Arreglos en los colores de la fiesta, del ramo a los centros de mesa.', foto: '', colores: ['#FDAAB9', '#8C4A58', '#ffffff']},
+  {titulo: 'Bautizos y comuniones', texto: 'Flores blancas y suaves para la iglesia y la recepción.', foto: '', colores: ['#ffffff', '#e6ede3', '#cbd8c7']},
+  {titulo: 'Empresas', texto: 'Flores para oficinas, inauguraciones y regalos a clientes.', foto: '', colores: ['#f2c94c', '#ffffff', '#9fb39b']}
+];
+
+// =====================================================================
+// TEXTOS DE LAS PAUSAS (solo se ven con DESCANSOS_ACTIVOS = false; con descansos, sus textos los
+// ponen DESCANSOS y TITULOS_TRAMO). Sus tiempos sí cuentan siempre: dan el largo del scroll.
+// En cada pausa el recorrido se queda quieto y aparece este texto.
+// "desde" y "hasta" están en las mismas unidades que TIEMPOS (abajo).
+// "largo" (opcional) = cuánto scroll dura cada unidad de esa pausa, en % de pantalla.
+// Sin "largo" usa VH_POR_UNIDAD (7). La pausa 1 tiene 30: dura unas 2 pantallas de scroll.
+// "seVa" (opcional) = el texto se queda en pantalla hasta ese momento, aunque el recorrido siga.
+// La pausa 1 se va en 41.5, cuando la flor cae en la canasta.
+// =====================================================================
+const PAUSAS = [
+  {desde: 14,  hasta: 20,  titulo: 'Todo empieza en el campo',        texto: 'Flores cultivadas con paciencia, una por una.', largo: 30, seVa: 41.5},  // PAUSA 1: el campo (se va cuando la flor cae en la canasta)
+  {desde: 58,  hasta: 66,  titulo: 'Directo del campo a tu casa',     texto: 'Salen frescas esa misma mañana.'},                           // PAUSA 2: el viaje
+  {desde: 117, hasta: 125, titulo: 'Armados especialmente para ti',   texto: 'Cada ramo se hace a mano, el día de tu pedido.'},           // PAUSA 3: el taller
+  {desde: 141, hasta: 150, titulo: 'Para que tu historia se llene de color', texto: 'Del campo a tus manos, para las personas que quieres.'} // PAUSA 4: la pareja
+];
+
+// =====================================================================
+// TIEMPOS DEL RECORRIDO
+// El scroll va de 0 a FIN. Cada unidad mide VH_POR_UNIDAD de alto de pantalla.
+// Si una parte se siente muy rápida, súbele a VH_POR_UNIDAD o abre su rango.
+// =====================================================================
+const FIN = 150;
+const ENTREGA_DESDE = 97, ENTREGA_LARGO = 20, ENTREGA_VH = 9;   // la entrega en la puerta de atrás (después del negro); del taller en adelante todo va corrido ENTREGA_LARGO
+const FIN_TOTAL = FIN + ENTREGA_LARGO;
+const VH_POR_UNIDAD = 7;
+// ZOOM A LA ROSA (33 a 43): esta parte va más despacio, cada unidad mide ZOOM_ROSA_LARGO
+// de alto de pantalla (unas 1.6 pantallas de scroll en total). Súbele si el zoom se siente rápido.
+const ZOOM_ROSA_LARGO = 16;
+// Qué tan grande queda la flor rosa al final del zoom (1 = todo el ancho o alto de la pantalla).
+const ZOOM_ROSA_TAMANO = .85;
+// BRAZO DEL GRANJERO: ángulo (grados) y largo (1 = brazo estirado) cuando baja hacia la flor
+// y cuando la alza. Entre más negativo el ángulo de arriba, más alto alza la flor.
+const BRAZO_ABAJO = {ang: 54.7, largo: .53};
+const BRAZO_ARRIBA = {ang: -45, largo: .62};      // dobla el brazo hacia arriba y alza la flor junto al sombrero
+// Cuánto se inclina la flor en su mano al alzarla (grados; negativo = el tallo se va a la derecha).
+const FLOR_INCLINA = -30;
+// Cuándo empieza el zoom a la flor rosa: 34.8 es cuando el brazo va como a 45° hacia arriba
+// (el brazo sube de 33 a 35.5). Más chico = empieza antes.
+const ZOOM_EMPIEZA = 34.8;
+// EFECTO VÉRTIGO en el zoom: lo de atrás no crece igual que la rosa (entre más lejos, menos crece)
+// y se abre un poco hacia los lados, al mismo ritmo que el zoom. 0 = no se estira.
+const VERTIGO_ESTIRA = .25;
+// Qué tanto se desenfoca el fondo al final del zoom (en pixeles), como un lente que enfoca la rosa. 0 = nada.
+const VERTIGO_DESENFOCA = 3;
+// EFECTO VÉRTIGO al mero inicio, mientras la cámara avanza entre las flores hacia la rosa: el fondo se abre
+// hacia los lados (CAMPO_ESTIRA) y crece apenas (CAMPO_CRECE), al ritmo en que avanza la cámara.
+const VERTIGO_CAMPO_ESTIRA = .14, VERTIGO_CAMPO_CRECE = .12;
+// Qué tanto crece cada capa del fondo con la cámara: 0 = nada (se queda de su tamaño), 1 = igual que la rosa.
+const VERTIGO_CAPAS = {fondoCielo: .1, sol: .15, fondoLejos: .2, fondoCerca: .3, fondoColinas: .45, fondoArboles: .6};
+// Cuándo empieza a irse todo lo demás (sol, sombrero, cuerpo, campo). Para ZOOM_EMPIEZA ya solo
+// quedan la flor y el brazo, y entonces empieza el zoom.
+const LIMPIA_EMPIEZA = 34.8;
+// Cuándo suelta la flor el granjero (el zoom termina en 38.3). La flor cae en la canasta 2.5 después.
+const SUELTA = 39;
+// La caída a la canasta (de SUELTA a 43) va más despacio: cada unidad mide CAIDA_LARGO de alto
+// de pantalla (unas 1.3 pantallas de scroll). Súbele si quieres que caiga todavía más lento.
+const CAIDA_LARGO = 45;
+// Cuántos grados gira la flor mientras cae (positivo = como las manecillas del reloj).
+const FLOR_GIRA_CAE = 70;
+// La parte de la canasta (cuando la cámara se aleja, de 41.5 a 43) también va despacio:
+// cada unidad mide CANASTA_LARGO de alto de pantalla (casi una pantalla y media en total).
+const CANASTA_LARGO = 90;
+// Qué tan ancho es el camión de fondo (de costado a costado), para el giro de cámara en 3D.
+const CAMION_FONDO = 332;   // en unidades del dibujo camion-lado (800 x 400)
+const MANEJA_DESDE = 45.5, MANEJA_HASTA = 51;   // el camión maneja (el entorno avanza con el scroll) antes de que suba la cámara
+const CAMION_LADO_ALTURA = .72;                  // de lado, el centro del camión va a este alto de la pantalla (0 arriba, 1 abajo); al subir la cámara se centra
+const MANEJA_LARGO = 65;                         // vh de scroll por unidad mientras maneja de lado (más = dura más)
+const MANEJA_RAPIDEZ = 15;                       // cuánto avanza el entorno por cada vh de scroll (en unidades del camión)
+const SOLO_CAMPO_DESDE = 72, SOLO_CAMPO_HASTA = 74, SOLO_CAMPO_LARGO = 15;   // desde arriba, ya sin camión: solo el campo avanzando (vh por unidad), antes de la ciudad
+const CIUDAD_LARGO = 45;                         // vh por unidad de SOLO_CAMPO_HASTA a 85: la ciudad llega (unos 240 vh) y luego pura ciudad
+const TOPE_EN = .45;                             // en qué momento del acercamiento (0 a 1) el camión de frente pasa el tope
+const FRENTE_LARGO = 13;                         // vh por unidad mientras el camión de frente se acerca (85 a 93)
+const AVE_DESDE = 84.4, AVE_HASTA = 85, AVE_CAMBIO = 84.7;   // el ave cruza y, cuando tapa todo (a la mitad), cambia al camión de frente
+const CIUDAD_RAPIDEZ = 2;                        // desde que se va el camión, el entorno avanza al doble para que la ciudad llegue rápido
+const MANEJA_ARRIBA_HASTA = 85;                  // desde arriba sigue avanzando toda la escena 4 (también cuando el camión se va y regresa)
+// La cámara de la escena 3 al terminar de subir: escala 0.4685 y sube 146.1 (en el lienzo de 1600 x 900)
+const CAM2_FIN_ESC = .4685, CAM2_FIN_SUBE = -146.1;
+// Qué tan grande es la canasta junto a la flor (ancho de la canasta = este número x ancho de la flor).
+const CANASTA_VS_FLOR = 10;
+// Qué tanto engorda el brazo del granjero durante el zoom, para que no se vea flaquito junto a la flor.
+const BRAZO_CRECE = 1.6;
+// ESCENAS (en orden). Los números son "u", la unidad de la historia que usan DESCANSOS y TITULOS_TRAMO.
+//  ESCENA 1  campo ............... 0 a 14    la cámara avanza entre las flores (efecto vértigo de fondo),
+//                                             con "Cultivamos cada flor para ti"
+//  ESCENA 2  granjero ............ 14 a 45   sale, zoom a la mano, alza la rosa, zoom a la rosa, la suelta
+//                                             y cae en la canasta del camión
+//  ESCENA 3  camión de lado ...... 43 a 59   maneja (45.5 a 51) con "Del campo a la ciudad"; la cámara sube
+//  ESCENA 4  vista desde arriba .. 58 a 85   el camión se va (72), solo campo, la ciudad; el ave tapa la pantalla (84.7)
+//  ESCENA 5  camión de frente .... 85 a 97   zigzag, tope y pantalla negra
+//  ESCENA 6  la entrega .......... 97 a 117  el camión se estaciona en proveedores, el chofer le da la canasta
+//                                             a la florista y ella se va detrás de los ladrillos
+//  ESCENA 7  el taller ........... 117 a 145 ella entra desde la izquierda, deja la canasta, zoom a la rosa,
+//                                             arman el ramo
+//  ESCENA 8  la pareja ........... 145 a 170 entra sin color por la puerta de la tienda, recibe el ramo y
+//                                             su ropa se llena de color; final
+// En el código de la animación, del taller en adelante los números van 20 menos (la entrega se metió en
+// medio): el taller dice 97 a 117 y la pareja 125 a 141.
+
+// =====================================================================
+// De aquí para abajo es el funcionamiento. No hace falta tocarlo para
+// cambiar textos, fotos o el número.
+// =====================================================================
+const $ = s => document.querySelector(s);
+const E = {};
+document.querySelectorAll('[data-id]').forEach(e => E[e.dataset.id] = e);
+const C = {s1: '#e6ede3', s2: '#cbd8c7', s3: '#a0b49c', s4: '#6f866c', p: '#FDAAB9', p2: '#8C4A58', pc: '#FED3DB', t: '#3a463d'};
+const wa = texto => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+const iconoWA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// ---------- Dibujos provisionales (bocetos en SVG) ----------
+let semilla = 1;
+const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
+const n = v => v.toFixed(1);
+function flor(x, y, r, petalo = '#fff', centro = C.s3, linea = C.s3) {
+  let s = '';
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 72 - 90) * Math.PI / 180;
+    s += `<circle cx="${n(x + Math.cos(a) * r * .6)}" cy="${n(y + Math.sin(a) * r * .6)}" r="${n(r * .5)}" fill="${petalo}" stroke="${linea}" stroke-width="${n(Math.max(1, r * .06))}"/>`;
+  }
+  return s + `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * .3)}" fill="${centro}"/>`;
+}
+const tallo = (x, y, h, w = 3) => `<path d="M${n(x)} ${n(y)}q${n(-h * .1)} ${n(h * .5)} 0 ${n(h)}" stroke="${C.s4}" stroke-width="${w}" fill="none"/>`;
+const campoFlores = (cant, y0, y1, r0, r1, conTallo) => {
+  let s = '';
+  for (let i = 0; i < cant; i++) {
+    const x = azar() * 1600, y = y0 + azar() * (y1 - y0), r = r0 + azar() * (r1 - r0);
+    if (conTallo) s += tallo(x, y, r * 3);
+    s += flor(x, y, r);
+  }
+  return s;
+};
+const cielo = () => `<defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${C.s1}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#g)"/>`;
+const persona = (cx, ropa, ropa2, piel, pelo, linea) =>
+  `<rect x="${cx - 42}" y="380" width="36" height="130" rx="14" fill="${ropa2}" stroke="${linea}" stroke-width="3"/>
+   <rect x="${cx + 6}" y="380" width="36" height="130" rx="14" fill="${ropa2}" stroke="${linea}" stroke-width="3"/>
+   <path d="M${cx - 60} 232 Q${cx} 200 ${cx + 60} 232 L${cx + 68} 400 H${cx - 68}Z" fill="${ropa}" stroke="${linea}" stroke-width="3"/>
+   <circle cx="${cx}" cy="165" r="46" fill="${piel}" stroke="${linea}" stroke-width="3"/>
+   <path d="M${cx - 46} 160 Q${cx - 40} 110 ${cx} 115 Q${cx + 40} 110 ${cx + 46} 160 Q${cx + 30} 128 ${cx} 130 Q${cx - 30} 128 ${cx - 46} 160Z" fill="${pelo}"/>`;
+
+// Cada dibujo: [viewBox, contenido, posición del nombre (x, y, tamaño)]
+const DIBUJOS = {
+  'cielo': () => ['0 0 1600 900', cielo(), [40, 60, 28]],
+  'sol': () => ['0 0 1600 900', `<circle cx="1240" cy="190" r="80" fill="#fff" stroke="${C.s2}" stroke-width="4"/><ellipse cx="380" cy="170" rx="120" ry="34" fill="#fff" stroke="${C.s2}" stroke-width="3"/><ellipse cx="820" cy="120" rx="90" ry="26" fill="#fff" stroke="${C.s2}" stroke-width="3"/>`, [1190, 310, 22]],
+  'montanas-lejos': () => ['0 0 1600 900', `<path d="M0 450 L160 385 L300 430 L480 360 L650 425 L820 370 L1000 430 L1180 365 L1360 420 L1600 380 V900 H0Z" fill="#f2f6f0" stroke="#e2eadf" stroke-width="3"/>`, [1250, 405, 22]],
+  'montanas-cerca': () => ['0 0 1600 900', `<path d="M0 480 L220 420 L420 470 L640 410 L880 475 L1100 425 L1340 470 L1600 430 V900 H0Z" fill="#e5ede2" stroke="#d6e1d2" stroke-width="3"/>`, [40, 445, 22]],
+  'colinas': () => ['0 0 1600 900', `<path d="M0 488 Q300 450 620 478 T1240 470 T1600 475 V900 H0Z" fill="#d9e4d5"/>`, [1250, 470, 20]],
+  'arboles': () => {
+    semilla = 29; let s = `<rect y="489" width="1600" height="411" fill="#d2ded0"/>`;
+    for (let x = -20; x < 1620; x += 24 + azar() * 22) { const r = 12 + azar() * 11; s += `<rect x="${n(x - 2)}" y="${n(491 - r)}" width="4" height="${n(r)}" fill="#a9bca5"/><circle cx="${n(x)}" cy="${n(491 - r * 1.1)}" r="${n(r)}" fill="#c3d2bf" stroke="#b3c4af" stroke-width="2"/>`; }
+    return ['0 0 1600 900', s, [40, 470, 18]];
+  },
+  'campo-frente': () => {
+    let s = `<path d="M0 865 Q800 835 1600 865 V900 H0Z" fill="#6f8a6c"/>`;
+    [[40, 900, -35], [190, 920, -12], [1420, 915, 22], [1570, 885, 45]].forEach(([x, y, a]) => s += `<ellipse cx="${x}" cy="${y - 170}" rx="75" ry="220" transform="rotate(${a} ${x} ${y})" fill="#55704f"/>`);
+    [[110, 800, 160], [380, 900, 120], [720, 950, 130], [1010, 945, 115], [1260, 905, 125], [1500, 810, 170]].forEach(([x, y, r]) => s += tallo(x, y, 220, 16) + flor(x, y, r, '#fff', '#55704f', '#55704f'));
+    return ['0 0 1600 900', s, [640, 820, 24]];
+  },
+  'flor-blanca': () => ['0 0 40 70', `<path d="M20 22 Q17 45 20 70" stroke="${C.s4}" stroke-width="2.5" fill="none"/>` + flor(20, 20, 17, '#fff', '#a9bca5', '#a9bca5'), [0, 0, 0]],
+  'flor-rosa': () => ['0 0 120 220', `<path d="M60 70 Q52 150 60 220" stroke="${C.s4}" stroke-width="6" fill="none"/><ellipse cx="80" cy="140" rx="22" ry="9" transform="rotate(-30 80 140)" fill="${C.s3}"/>` + flor(60, 48, 40, C.p, C.p2, C.p2), [64, 214, 12]],
+  'granjero': () => granjero(C.s2, '#fff'),
+  'brazo-granjero': () => brazo(C.s2),
+  'brazo-granjero-rosa': () => brazo(C.p),
+  'mano-granjero': () => ['0 0 50 50', `<circle cx="25" cy="25" r="19" fill="#fff" stroke="${C.s4}" stroke-width="3"/><path d="M15 20 Q25 16 35 20 M15 28 Q25 24 35 28" stroke="${C.s4}" stroke-width="2" fill="none"/>`, [0, 0, 0]],
+  'granjero-rosa': () => granjero(C.p, C.pc),
+  'canasta': () => canasta('#fff', C.s4),
+  'canasta-rosa': () => canasta(C.pc, C.p2),
+  'horizonte': () => ['0 0 1600 900', cielo() + `<path d="M0 600 Q500 540 1000 580 T1600 570 V900 H0Z" fill="${C.s1}"/><rect y="640" width="1600" height="260" fill="${C.s2}"/><rect y="690" width="1600" height="80" fill="#f4f6f2"/>` + Array.from({length: 16}, (_, i) => `<rect x="${i * 110}" y="726" width="60" height="8" fill="${C.s2}"/>`).join(''), [40, 60, 28]],
+  'camion-lado': () => camionLado('#fff'),
+  'camion-lado-rosa': () => camionLado(C.p),
+  'campo-arriba': () => {
+    semilla = 51; let s = `<rect width="1600" height="900" fill="${C.s2}"/>`;
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) {
+      const y = r ? 520 : 40, x = i * 270 + 10;
+      s += `<rect x="${x}" y="${y}" width="250" height="340" rx="8" fill="${(i + r) % 2 ? C.s1 : C.s3}"/>`;
+      for (let f = 0; f < 6; f++) s += `<line x1="${x + 20 + f * 40}" y1="${y + 20}" x2="${x + 20 + f * 40}" y2="${y + 320}" stroke="#fff" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+    }
+    return ['0 0 1600 900', s + carreteraArriba('#f4f6f2'), [40, 60, 28]];
+  },
+  'ciudad-arriba': () => {
+    semilla = 63; let s = `<rect width="1600" height="900" fill="#eef1ec"/>`;
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) {
+      const h = r ? 150 + azar() * 180 : 60 + azar() * 70, x = i * 162 + 8, y = r ? 520 : 145 - h;   // arriba y abajo de la carretera
+      s += `<rect x="${x}" y="${n(y)}" width="140" height="${n(h)}" rx="6" fill="#fff" stroke="${C.s2}" stroke-width="3"/><rect x="${x + 30}" y="${n(r ? y + 30 : y + 15)}" width="40" height="30" fill="${C.s1}"/>`;
+      if (azar() > .5) s += `<circle cx="${x + 150}" cy="${n(r ? y + 330 : y + 20)}" r="16" fill="${C.s3}"/>`;
+    }
+    return ['0 0 1600 900', s + carreteraArriba('#dde3da'), [40, 60, 28]];
+  },
+  'camion-arriba-rosa': () => {   // camión de pollero visto desde arriba: caja abierta con la canasta adentro
+    let f = '';
+    [[100, 128, 13], [150, 130, 12], [112, 172, 12], [152, 170, 13], [128, 106, 11], [92, 150, 10], [164, 150, 10], [130, 192, 11]].forEach(([x, y, r]) => f += flor(x, y, r, '#fff', C.s3, C.s3));
+    return ['0 0 600 300', `<rect x="20" y="20" width="40" height="40" rx="8" fill="${C.t}"/><rect x="20" y="240" width="40" height="40" rx="8" fill="${C.t}"/><rect x="440" y="30" width="40" height="30" rx="8" fill="${C.t}"/><rect x="440" y="240" width="40" height="30" rx="8" fill="${C.t}"/>` +
+      `<rect x="10" y="40" width="390" height="220" rx="10" fill="#f8e4ea" stroke="${C.p}" stroke-width="16"/><rect x="10" y="40" width="390" height="220" rx="10" fill="none" stroke="${C.p2}" stroke-width="3"/>` +
+      `<rect x="410" y="50" width="170" height="200" rx="34" fill="${C.p}" stroke="${C.p2}" stroke-width="5"/><rect x="520" y="72" width="34" height="156" rx="10" fill="${C.s1}"/>` +
+      `<circle cx="127" cy="150" r="62" fill="${C.pc}" stroke="${C.p2}" stroke-width="5"/>` + f + flor(132, 150, 9, C.p, C.p2, C.p2), [30, 290, 18]];
+  },
+  // EL ESTACIONAMIENTO INTERNO, en capas que se mueven a distinta velocidad (parallax) mientras entra el camión.
+  // Cada capa mide de x = -1100 a 1600 para que no se acabe al moverse la cámara.
+  'entrega-lejos': () => {   // lo más lejano (más clarito): techo, pared del fondo, el portón por donde entra el camión
+    let s = `<rect x="-1100" width="2700" height="900" fill="#eef1ec"/>` + ladrillos(-1100, 70, 2700, 520, 60, 22, '#f6f3f0', '#f2e8e2', '#e8dcd4');
+    for (let x = -1060; x < 1600; x += 180) s += `<rect x="${x}" y="0" width="18" height="70" fill="#dfe6db"/>`;
+    s += `<rect x="-760" y="250" width="360" height="340" fill="#e2e6df" stroke="#b9c4b6" stroke-width="5"/><rect x="-760" y="250" width="360" height="60" fill="#eef0ec" stroke="#b9c4b6" stroke-width="3"/>`;
+    for (let y = 258; y < 310; y += 11) s += `<rect x="-754" y="${y}" width="348" height="2" fill="#cdd6ca"/>`;
+    s += `<rect x="-1100" y="590" width="2700" height="310" fill="#e9ede7"/>`;
+    for (let i = 0; i < 4; i++) s += cajaFlores(1250 + i * 70 - (i % 2) * 20, 545 - (i === 1 ? 45 : 0), 60, 45, '#cfd8cc');
+    for (let i = 0; i < 3; i++) s += cajaFlores(-250 + i * 70, 545 - (i === 1 ? 45 : 0), 60, 45, '#cfd8cc');
+    return ['-1100 0 2700 900', s, [40, 60, 28]];
+  },
+  'entrega-medio': () => {   // en medio: columnas, un diablito con cajas y lámparas
+    let s = `<rect x="-1100" y="640" width="2700" height="260" fill="#d5dccf"/>`;
+    for (const x of [-600, -60, 520, 1000]) s += `<rect x="${x}" y="70" width="70" height="570" fill="#ece7e2" stroke="#d4c8bf" stroke-width="4"/><rect x="${x - 10}" y="70" width="90" height="30" fill="#e2dbd4"/>`;
+    s += `<rect x="700" y="520" width="8" height="120" fill="${C.s4}"/><rect x="700" y="632" width="70" height="8" fill="${C.s4}"/>` + cajaFlores(712, 560, 54, 40) + cajaFlores(712, 520, 54, 40);
+    for (const x of [-800, -250, 300, 800, 1300]) s += lampara(x, 120, true);
+    return ['-1100 0 2700 900', s, [40, 60, 28]];
+  },
+  'entrega-pared': () => {   // la capa de los personajes: la pared con la puerta de proveedores y el piso
+    // la pared va del techo al piso, con una columna en su orilla para que los ladrillos no queden sueltos
+    let s = ladrillos(1060, 0, 540, 690) + `<rect x="1030" y="0" width="60" height="690" fill="#e8e2dc" stroke="#cdbfb5" stroke-width="4"/><rect x="1020" y="0" width="80" height="40" fill="#ddd5cd"/>` + `<rect x="1120" y="420" width="200" height="270" fill="#fde8ef" stroke="#b07a4f" stroke-width="8"/>`;
+    s += `<rect x="1150" y="345" width="140" height="34" rx="6" fill="#fff" stroke="${C.s3}" stroke-width="3"/><text x="1220" y="368" font-family="sans-serif" font-size="17" font-weight="700" fill="${C.s4}" text-anchor="middle">PROVEEDORES</text>`;
+    for (let i = 0; i < 3; i++) s += cajaFlores(1360 + i * 75, 630 - (i === 1 ? 60 : 0), 70, 60);
+    s += `<rect x="-1100" y="690" width="2700" height="210" fill="#dde3da"/><rect x="-1100" y="688" width="2700" height="5" fill="${C.s3}"/>`;
+    for (const x of [-700, 90, 880]) s += `<path d="M${x} 760 L${x - 40} 900 M${x + 640} 760 L${x + 680} 900" stroke="#fff" stroke-width="8"/>`;
+    return ['-1100 0 2700 900', s, [40, 60, 28]];
+  },
+  'entrega-frente': () => {   // primer plano (más grande, cortado por la orilla): columnas, cubetas con flores y lámparas
+    let s = '';
+    for (const x of [-1000, -40]) s += `<rect x="${x}" y="0" width="130" height="900" fill="#e2d6cc" stroke="#c9b6a8" stroke-width="6"/><rect x="${x}" y="0" width="150" height="40" fill="#d6c8bc"/>`;
+    for (const [x, col] of [[-420, '#fff'], [-280, C.pc], [1270, C.p], [1420, '#fff'], [1560, C.pc]]) {
+      s += `<path d="M${x - 70} 760 L${x + 70} 760 L${x + 55} 900 L${x - 55} 900Z" fill="#9fb0a0" stroke="${C.s4}" stroke-width="5"/>`;
+      for (let i = 0; i < 4; i++) s += flor(x - 48 + i * 32, 735 - (i % 2) * 22, 26, col, col === '#fff' ? C.s3 : C.p2, C.s3);
+    }
+    for (const x of [-600, 230]) s += `<path d="M${x} 0 V60" stroke="${C.s4}" stroke-width="6"/><path d="M${x - 80} 130 Q${x} 30 ${x + 80} 130Z" fill="#f7f7f4" stroke="${C.s4}" stroke-width="6"/>`;
+    return ['-1100 0 2700 900', s, [40, 60, 28]];
+  },
+  // PERSONAJES de la entrega y el taller: como todo el boceto, blancos y sin cara; solo la ropa da color
+  'repartidor': () => personaje('#fff', '#fff', true), 'repartidor-rosa': () => personaje(C.p, C.p2, true),
+  'florista': () => personaje('#fff', '#fff', false, true), 'florista-rosa': () => personaje(C.p, C.pc, false, true),
+  'ayudante-1': () => personaje('#6fb3d9', '#3f4a7a'), 'ayudante-2': () => personaje('#f2c94c', '#8b6fc6'),
+  // EL TALLER EN CAPAS (a todo color): fondo con repisas, la mesa de trabajo y lo de enfrente
+  'taller-fondo': () => {
+    const pal = [C.p, '#f2c94c', '#8b6fc6', '#f08a5d', '#fff', '#6fb3d9']; semilla = 91;
+    let s = `<rect width="1600" height="900" fill="#fbe9ef"/>`;
+    for (const y of [210, 360]) { s += `<rect x="60" y="${y}" width="560" height="14" fill="#c9a07f"/>`; for (let i = 0; i < 6; i++) { const x = 100 + i * 92; s += `<rect x="${x - 20}" y="${y - 56}" width="40" height="56" rx="8" fill="#bfe0d7" stroke="${C.s3}" stroke-width="3"/>` + flor(x - 8, y - 74, 16, pal[(i + y) % 6], 'rgba(0,0,0,.15)', 'rgba(0,0,0,.12)') + flor(x + 9, y - 66, 14, pal[(i + y + 2) % 6], 'rgba(0,0,0,.15)', 'rgba(0,0,0,.12)'); } }
+    s += `<rect x="1260" y="250" width="240" height="460" fill="#dff1f8" stroke="#b07a4f" stroke-width="12"/><path d="M1380 250 V710" stroke="#b07a4f" stroke-width="6"/><rect x="1300" y="190" width="160" height="40" rx="8" fill="#fff" stroke="${C.p2}" stroke-width="3"/><text x="1380" y="217" font-family="sans-serif" font-size="20" font-weight="700" fill="${C.p2}" text-anchor="middle">FLORERÍA</text>`;   // la puerta de la tienda
+    s += `<rect x="700" y="120" width="380" height="250" rx="10" fill="#dff1f8" stroke="#b07a4f" stroke-width="8"/><path d="M890 120 V370 M700 245 H1080" stroke="#b07a4f" stroke-width="6"/>`;
+    s += `<rect y="700" width="1600" height="200" fill="#f3d9a6"/>` + Array.from({length: 9}, (_, i) => `<path d="M${i * 200} 700 L${i * 200 - 120} 900" stroke="#e4c48d" stroke-width="4"/>`).join('');
+    return ['0 0 1600 900', s + `<rect width="1600" height="900" fill="#fff" opacity=".25"/>`, [40, 60, 28]];
+  },
+  'taller-mesa': () => ['0 0 1600 900', `<rect x="460" y="575" width="700" height="34" rx="6" fill="#b07a4f"/><rect x="490" y="609" width="24" height="170" fill="#8a5c3a"/><rect x="1106" y="609" width="24" height="170" fill="#8a5c3a"/>` + ramo(640, 500, 52, ['#f2c94c', C.p, '#8b6fc6', '#fff'], false) + ramo(980, 505, 50, ['#6fb3d9', '#f08a5d', C.p, '#fff'], false), [470, 640, 24]],
+  'taller-frente': () => {
+    let f = '';
+    for (const [x, col] of [[60, '#f2c94c'], [200, C.p], [1540, '#8b6fc6']]) { f += `<path d="M${x - 85} 780 L${x + 85} 780 L${x + 68} 920 L${x - 68} 920Z" fill="#8fbfb2" stroke="${C.s4}" stroke-width="6"/>`; for (let i = 0; i < 5; i++) f += flor(x - 64 + i * 32, 752 - (i % 2) * 26, 30, col, 'rgba(0,0,0,.15)', 'rgba(0,0,0,.12)'); }
+    f += `<path d="M260 0 V70" stroke="${C.s4}" stroke-width="6"/><path d="M180 70 H340 L310 150 H210Z" fill="#c98f68" stroke="${C.s4}" stroke-width="5"/>` + [[-60, 170], [-20, 210], [30, 190], [70, 230]].map(([dx, dy]) => `<path d="M${260 + dx * .3} 150 Q${260 + dx} ${dy - 40} ${260 + dx} ${dy}" stroke="${C.s3}" stroke-width="8" fill="none"/>`).join('');
+    return ['0 0 1600 900', f, [300, 860, 24]];
+  },
+  'carretera-frente': () => {
+    // Vista desde el piso, como el camión: la cámara está a media altura del camión, así que el horizonte
+    // pasa por su centro (y = 558) y todo lo que está en el piso a una distancia "e" (1 = donde empieza el
+    // camión) toca el suelo en y = 558 + 45.75 e, con tamaño e (el camión mide 105 x 91.5 en e = 1).
+    semilla = 77; const H0 = 558, piso = e => H0 + 45.75 * e, mitad = e => 105 * 1.7 * e;   // media carretera = 1.7 camiones
+    let s = cielo() + `<rect y="${H0}" width="1600" height="${900 - H0}" fill="#eef1ec"/>`;
+    const edificio = (x, e, w, h) => {
+      const base = piso(e), lw = Math.max(1.5, 2.5 * e), v = Math.max(3, 7 * e);
+      s += `<rect x="${n(x)}" y="${n(base - h)}" width="${n(w)}" height="${n(h)}" fill="#fff" stroke="${C.s2}" stroke-width="${n(lw)}"/>`;
+      for (let y = base - h + v * 1.5; y < base - v * 2; y += v * 2.8) s += `<rect x="${n(x + w * .15)}" y="${n(y)}" width="${n(w * .7)}" height="${n(v)}" fill="${C.s1}"/>`;
+    };
+    for (let x = -20; x < 1620; x += 45 + azar() * 40) edificio(x, .25, 40 + azar() * 40, 60 + azar() * 150);   // al fondo, muy lejos
+    for (let i = 0; i < 12; i++) {                                     // a los dos lados de la carretera, de lejos a cerca
+      const e = .4 * Math.pow(1.32, i), w = (130 + azar() * 60) * e, h = (230 + azar() * 260) * e;
+      edificio(800 - mitad(e) - 25 * e - w, e, w, h);
+      edificio(800 + mitad(e) + 25 * e, e, w, h * (.8 + azar() * .4));
+    }
+    // la carretera (se junta en el horizonte, justo atrás del camión) y sus rayas
+    s += `<path d="M${800 - 2} ${H0} L${800 + 2} ${H0} L${n(800 + mitad(10))} ${n(piso(10))} L${n(800 - mitad(10))} ${n(piso(10))}Z" fill="#e9ede7" stroke="${C.s2}" stroke-width="3"/>`;
+    { const e1 = Math.pow(30, .45) * .98, e2 = e1 * 1.07;                      // el tope (amarillo y blanco), donde el camión lo pisa
+      for (let i = 0; i < 6; i++) { const a = -1 + i / 3, b = -1 + (i + 1) / 3; s += `<path d="M${n(800 + a * mitad(e1))} ${n(piso(e1))} L${n(800 + b * mitad(e1))} ${n(piso(e1))} L${n(800 + b * mitad(e2))} ${n(piso(e2))} L${n(800 + a * mitad(e2))} ${n(piso(e2))}Z" fill="${i % 2 ? '#fff' : '#f2c94c'}"/>`; } }
+    for (let e = .5; e < 10; e *= 1.6) s += `<path d="M${n(800 - 2.5 * e)} ${n(piso(e))} L${n(800 + 2.5 * e)} ${n(piso(e))} L${n(800 + 3 * e)} ${n(piso(e * 1.25))} L${n(800 - 3 * e)} ${n(piso(e * 1.25))}Z" fill="#fff"/>`;
+    return ['0 0 1600 900', s, [40, 60, 28]];
+  },
+  'camion-frente-rosa': () => ['0 0 600 520', `<rect x="120" y="420" width="80" height="90" rx="18" fill="${C.t}"/><rect x="400" y="420" width="80" height="90" rx="18" fill="${C.t}"/><rect x="110" y="60" width="380" height="340" rx="40" fill="${C.p}" stroke="${C.p2}" stroke-width="6"/><rect x="150" y="100" width="300" height="130" rx="18" fill="${C.s1}"/><rect x="200" y="270" width="200" height="70" rx="10" fill="${C.p2}"/><circle cx="165" cy="300" r="26" fill="#fff"/><circle cx="435" cy="300" r="26" fill="#fff"/><rect x="90" y="390" width="420" height="40" rx="12" fill="${C.s4}"/>`, [130, 30, 20]],
+  'ramo-final': () => { semilla = 77; return ['0 0 200 300', ramo(100, 110, 78, [C.p, '#f2c94c', '#8b6fc6', '#fff', '#f08a5d'], true), [20, 292, 14]]; },
+  'pareja': () => pareja(false),
+  'pareja-color': () => pareja(true),
+  'mapa': () => {
+    let s = `<rect width="800" height="600" fill="#eef1ec"/>`;
+    for (let i = 0; i < 9; i++) s += `<rect x="${i * 100 - 20}" y="0" width="22" height="600" fill="#fff"/><rect x="0" y="${i * 80 - 10}" width="800" height="18" fill="#fff"/>`;
+    s += `<path d="M0 420 Q300 360 800 450" stroke="#fff" stroke-width="40" fill="none"/><rect x="520" y="90" width="160" height="110" rx="10" fill="${C.s2}"/><path d="M400 210 a40 40 0 1 1 80 0 c0 40 -40 80 -40 80 s-40 -40 -40 -80z" fill="${C.p2}"/><circle cx="440" cy="210" r="14" fill="#fff"/><text x="400" y="340" text-anchor="middle" font-family="sans-serif" font-size="26" fill="${C.s4}">Aquí va tu mapa de Google</text>`;
+    return ['0 0 800 600', s, [20, 585, 18]];
+  }
+};
+function granjero(ropa, ropa2) {
+  return ['0 0 300 520', `
+    <rect x="105" y="380" width="38" height="130" rx="14" fill="${ropa2}" stroke="${C.s4}" stroke-width="3"/>
+    <rect x="157" y="380" width="38" height="130" rx="14" fill="${ropa2}" stroke="${C.s4}" stroke-width="3"/>
+    <path d="M90 232 Q150 200 210 232 L220 400 H80Z" fill="${ropa}" stroke="${C.s4}" stroke-width="3"/>
+    <rect x="115" y="282" width="70" height="118" rx="10" fill="${ropa2}" stroke="${C.s4}" stroke-width="3"/>
+    <path d="M96 244 Q62 300 72 366" stroke="${ropa}" stroke-width="30" fill="none" stroke-linecap="round"/>
+    <circle cx="74" cy="378" r="15" fill="#fff" stroke="${C.s4}" stroke-width="3"/>
+    <circle cx="150" cy="165" r="48" fill="#fff" stroke="${C.s4}" stroke-width="3"/>
+    <ellipse cx="150" cy="122" rx="125" ry="22" fill="#fff" stroke="${C.s4}" stroke-width="3"/>
+    <path d="M100 120 Q150 48 200 120Z" fill="#fff" stroke="${C.s4}" stroke-width="3"/>
+    <path d="M106 110 H194" stroke="${C.s3}" stroke-width="8"/>`, [10, 515, 18]];
+}
+function brazo(ropa) {        // la manga va de x=20 (hombro) a x=180 (muñeca)
+  return ['0 0 200 40', `<path d="M20 20 H180" stroke="${C.s4}" stroke-width="28" stroke-linecap="round"/><path d="M20 20 H180" stroke="${ropa}" stroke-width="23" stroke-linecap="round"/>`, [0, 0, 0]];
+}
+function canasta(fondo, linea) {
+  semilla = 5; let s = '';   // sin agarradera, como la canasta 3D
+  for (let i = 0; i < 9; i++) s += flor(70 + i * 33 + azar() * 10, 85 + azar() * 30, 22 + azar() * 8);
+  s += `<path d="M40 120 H360 L330 285 H70Z" fill="${fondo}" stroke="${linea}" stroke-width="5"/>`;
+  for (let y = 160; y < 280; y += 34) s += `<path d="M${50 + (y - 120) * .18} ${y} H${350 - (y - 120) * .18}" stroke="${linea}" stroke-width="3" opacity=".6"/>`;
+  return ['0 0 400 300', s, [100, 230, 20]];
+}
+function camionLado(color) {
+  const l = color === '#fff' ? C.s4 : C.p2;
+  let barandal = '';                                     // camión de pollero: caja abierta con barandal
+  for (let x = 46; x <= 504; x += 57.25) barandal += `<rect x="${n(x - 5)}" y="215" width="10" height="35" rx="3" fill="${color}" stroke="${l}" stroke-width="4"/>`;
+  const llantas = `<circle cx="150" cy="320" r="48" fill="${C.t}"/><circle cx="150" cy="320" r="18" fill="${C.s2}"/><circle cx="640" cy="320" r="48" fill="${C.t}"/><circle cx="640" cy="320" r="18" fill="${C.s2}"/>`;   // van detrás de la caja y la cabina, como en el camión 3D
+  return ['0 0 800 400', `<rect x="30" y="285" width="720" height="26" fill="${C.s4}"/>${llantas}${barandal}<rect x="40" y="210" width="470" height="12" rx="5" fill="${color}" stroke="${l}" stroke-width="4"/><rect x="40" y="245" width="470" height="45" rx="8" fill="${color}" stroke="${l}" stroke-width="5"/><path d="M520 290 V130 Q520 100 550 100 H660 Q690 100 710 160 L760 200 V290Z" fill="${color}" stroke="${l}" stroke-width="5"/><path d="M560 122 H652 Q670 122 684 170 H560Z" fill="${C.s1}"/>`, [60, 245, 22]];
+}
+function ladrillos(x0, y0, w, h, bw = 90, bh = 34, fondo = '#f1ebe6', ladrillo = '#ead9cf', linea = '#d8c3b6') {   // una pared de ladrillo en el estilo del boceto
+  let s = `<svg x="${x0}" y="${y0}" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}" overflow="hidden"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${fondo}"/>`;   // recortada: no se sale ninguna puntita
+  for (let y = y0, f = 0; y < y0 + h; y += bh, f++) for (let x = x0 - (f % 2) * bw / 2; x < x0 + w; x += bw) s += `<rect x="${n(x + bh * .09)}" y="${n(y + bh * .09)}" width="${n(bw - bh * .18)}" height="${n(bh * .82)}" rx="3" fill="${ladrillo}" stroke="${linea}" stroke-width="${n(Math.max(1, bh * .06))}"/>`;
+  return s + '</svg>';
+}
+function cajaFlores(x, y, w, h, linea = C.s3) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${linea}" stroke-width="${n(Math.max(2, w * .04))}"/>` + flor(x + w * .2, y - h * .05, w * .2) + flor(x + w * .5, y - h * .07, w * .2) + flor(x + w * .8, y - h * .05, w * .2); }
+function lampara(x, y, cono) { return `<path d="M${x} 0 V${y}" stroke="${C.s4}" stroke-width="3"/>` + (cono ? `<path d="M${x - 50} ${y + 40} L${x - 140} ${y + 260} H${x + 140} L${x + 50} ${y + 40}Z" fill="#fff6d6" opacity=".55"/>` : '') + `<path d="M${x - 50} ${y + 40} Q${x} ${y - 10} ${x + 50} ${y + 40}Z" fill="#fff" stroke="${C.s3}" stroke-width="3"/>`; }
+function carreteraArriba(color) {   // la carretera del ENTORNO EN 3D vista desde arriba: de 157 a 500, rayas en 322
+  return `<rect y="157" width="1600" height="343" fill="${color}"/>` + Array.from({length: 21}, (_, i) => `<rect x="${n(i * 1600 / 21)}" y="322" width="41" height="13.5" fill="${C.s3}"/>`).join('');
+}
+function personaje(ropa, ropa2, gorra, mandil) {   // una persona del boceto: blanca y sin cara, solo la ropa da color
+  return ['0 0 300 520', persona(150, ropa, ropa2, '#fff', C.s3, C.s4) + (mandil ? `<path d="M110 250 H190 L198 400 H102Z" fill="#fff" stroke="${C.s4}" stroke-width="3"/>` : '') + (gorra ? `<ellipse cx="150" cy="118" rx="70" ry="14" fill="#fff" stroke="${C.s4}" stroke-width="3"/><path d="M110 118 Q150 70 190 118Z" fill="#fff" stroke="${C.s4}" stroke-width="3"/>` : ''), [10, 515, 18]];
+}
+function pareja(color) {   // entran sin color; con el ramo su ropa se llena de color (la piel siempre blanca, sin cara)
+  const l = C.s4;
+  const a = color ? ['#7c6fd6', '#3f4a7a', '#fff', C.s3] : ['#fff', '#fff', '#fff', C.s3];
+  const b = color ? ['#f2c94c', '#FDAAB9', '#fff', C.s3] : ['#fff', '#fff', '#fff', C.s3];
+  return ['0 0 440 520', persona(130, ...a, l) + persona(310, ...b, l) + `
+    <path d="M76 250 Q40 290 34 318" stroke="${a[0]}" stroke-width="28" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="324" r="15" fill="${a[2]}" stroke="${l}" stroke-width="3"/>
+    <path d="M182 250 Q205 310 220 330 Q235 310 258 250" stroke="${color ? '#c9a0e8' : '#fff'}" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="220" cy="334" r="15" fill="${b[2]}" stroke="${l}" stroke-width="3"/>
+    <path d="M364 250 Q396 300 390 360" stroke="${b[0]}" stroke-width="28" fill="none" stroke-linecap="round"/>`, [10, 515, 18]];
+}
+function ramo(cx, cy, R, colores, conRosa) {
+  let s = '';
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; s += `<ellipse cx="${n(cx + Math.cos(a) * R * .9)}" cy="${n(cy + Math.sin(a) * R * .75)}" rx="${n(R * .32)}" ry="${n(R * .13)}" transform="rotate(${n(a * 57.3)} ${n(cx + Math.cos(a) * R * .9)} ${n(cy + Math.sin(a) * R * .75)})" fill="${C.s3}"/>`; }
+  for (let i = 0; i < 13; i++) { const a = azar() * Math.PI * 2, d = Math.sqrt(azar()) * R * .75; s += flor(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, R * (.2 + azar() * .1), colores[i % colores.length], 'rgba(0,0,0,.15)', 'rgba(0,0,0,.12)'); }
+  if (conRosa) s += flor(cx, cy - R * .1, R * .32, C.p, C.p2, C.p2);
+  s += `<path d="M${n(cx - R * .9)} ${n(cy + R * .45)} L${cx} ${n(cy + R * 2.3)} L${n(cx + R * .9)} ${n(cy + R * .45)} Q${cx} ${n(cy + R * .8)} ${n(cx - R * .9)} ${n(cy + R * .45)}Z" fill="#fff" stroke="${C.s3}" stroke-width="${n(R * .03)}"/>`;
+  s += `<circle cx="${cx}" cy="${n(cy + R * 1.3)}" r="${n(R * .12)}" fill="${C.p2}"/><path d="M${cx} ${n(cy + R * 1.3)} l${n(-R * .3)} ${n(R * .25)} M${cx} ${n(cy + R * 1.3)} l${n(R * .3)} ${n(R * .25)}" stroke="${C.p2}" stroke-width="${n(R * .06)}"/>`;
+  return s;
+}
+
+// Convierte un dibujo en imagen. Si hay PNG en ILUSTRACIONES, usa ese.
+let conNombres = true;
+function dibujo(nombre) {
+  const d = DIBUJOS[nombre];
+  if (!d) return '';
+  const [vb, contenido, [x, y, t]] = d();
+  const etiqueta = conNombres ? `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${t}" font-weight="700" fill="${C.s4}" opacity=".85">${nombre}.png</text>` : '';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${contenido}${etiqueta}</svg>`);
+}
+// Una flor dibujada una sola vez; luego se "sella" muchas veces en la tira.
+function sello(r, linea, res) {
+  const lado = Math.ceil(r * 2.4 * res), cv = document.createElement('canvas');
+  cv.width = cv.height = lado;
+  const g = cv.getContext('2d'), c = lado / 2, R = r * res;
+  g.fillStyle = '#fff'; g.strokeStyle = linea; g.lineWidth = Math.max(1, R * .07);
+  for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180; g.beginPath(); g.arc(c + Math.cos(a) * R * .6, c + Math.sin(a) * R * .6, R * .5, 0, 7); g.fill(); g.stroke(); }
+  g.fillStyle = linea; g.beginPath(); g.arc(c, c, R * .3, 0, 7); g.fill();
+  return cv;
+}
+function pintarTiras() {
+  const delante = $('#tirasDelante');
+  if (!delante.children.length)                            // crea las capas que la cámara atraviesa, de atrás hacia adelante
+    TIRAS_DE_FLORES.filter(x => x.prof < CAMARA_CAMPO_FIN).sort((a, b) => b.prof - a.prof)
+      .forEach(x => delante.insertAdjacentHTML('beforeend', `<div class="grupo" data-tira="${x.nombre}"></div>`));
+  const mezcla = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - t) + parseInt(b.substr(i + 1, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  const k = (E.m1.clientWidth || 1600) / 1600;
+  const abajo = 450 + ($("#escenario").clientHeight || 900) / 2 / k + 10;   // el borde de abajo de la pantalla, en unidades del dibujo
+  const geo = [...TIRAS_DE_FLORES].sort((a, b) => b.prof - a.prof).map(x => ({...x, r: 26 / x.prof}));
+  geo.forEach((t, i) => {
+    const capa = document.querySelector(`[data-tira="${t.nombre}"]`);
+    if (t.fija) delete capa.dataset.prof; else capa.dataset.prof = t.prof;
+    const sig = geo[i + 1];                                     // la capa de enfrente
+    let siguiente = abajo;                                      // hasta dónde se tiene que ver esta capa (con flores, sin huecos)
+    if (sig && sig.prof < CAMARA_CAMPO_FIN && !t.fija) {        // cuando la de enfrente ya pasó, esta queda al frente
+      const z = sig.prof * (1 - 1 / 17);
+      siguiente = Math.min(abajo, 495 + (abajo - 495) * (t.prof - z) / t.prof);
+    } else if (sig) siguiente = sig.arriba + sig.r * 4;         // la de enfrente nunca pasa: basta con llegar debajo de ella
+    const cerca = Math.min(1, Math.max(0, Math.log(12 / t.prof) / Math.log(12)));
+    t.colina = mezcla(mezcla('#e3eae0', '#7f9a7b', cerca), i % 2 ? '#ffffff' : '#000000', .07);   // capas alternadas un poco más claras/oscuras para que se distingan
+    t.linea = mezcla('#c8d6c4', '#55704f', cerca);
+    t.r0 = t.r * .8; t.r1 = t.r * 1.15;
+    const margen = t.r * 3, y0 = t.arriba - margen;
+    const alto = Math.max(siguiente - t.arriba + t.r1 * 2, t.r1 * 6) + margen;
+    const res = Math.min(t.nombre === 'flores-rosa' ? 5 : 4, Math.sqrt(4e6 / (1600 * alto)));      // calidad del boceto (sin pasarse del límite de los celulares)
+    const png = ILUSTRACIONES[t.nombre];
+    const tira = document.createElement(png ? 'img' : 'canvas');
+    tira.className = 'tira';
+    tira.style.top = (y0 / 900 * 100) + '%';
+    tira.style.height = (alto / 900 * 100) + '%';
+    const piso = document.createElement('div');                // color sólido debajo de la tira
+    piso.className = 'piso';
+    piso.style.top = ((y0 + alto - .5) / 900 * 100) + '%';
+    piso.style.background = t.colina;
+    if (png) tira.src = png;
+    else {
+      const g = tira.getContext('2d');
+      tira.width = 1600 * res; tira.height = Math.ceil(alto * res);
+      g.scale(res, res); g.translate(0, -y0);
+      // La orilla de arriba: una loma ondulada distinta en cada capa (así se ve cada capa por separado).
+      const amp = t.r * (t.nombre === 'flores-rosa' ? .4 : 1.1);
+      const cima = x => t.arriba + amp * (Math.sin(x / (150 + i * 41) + i * 1.7) * .8 + Math.sin(x / 61 + i) * .35);
+      const oscuro = mezcla(t.colina, '#2f3f2d', .18);
+      const grad = g.createLinearGradient(0, t.arriba, 0, y0 + alto);   // la loma: clara arriba, más oscura abajo
+      grad.addColorStop(0, t.colina); grad.addColorStop(1, oscuro);
+      g.fillStyle = grad; g.beginPath(); g.moveTo(0, cima(0));
+      for (let x = 0; x <= 1600; x += 8) g.lineTo(x, cima(x));
+      g.lineTo(1600, y0 + alto + 2); g.lineTo(0, y0 + alto + 2); g.closePath(); g.fill();
+      g.strokeStyle = t.linea; g.lineWidth = Math.max(.6, t.r * .3); g.beginPath();   // la orilla marcada
+      for (let x = 0; x <= 1600; x += 8) x ? g.lineTo(x, cima(x)) : g.moveTo(0, cima(0));
+      g.stroke();
+      piso.style.background = oscuro;
+      const flor1 = sello(t.r1, t.linea, res), lista = [];
+      semilla = Math.round(t.prof * 100) + 7;
+      const tallo2 = (xx, yy, r) => { g.strokeStyle = t.linea; g.lineWidth = Math.max(.5, r * .15); g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - r * .2, yy + r * 2.5); g.stroke(); };
+      // 1) la orilla: tres filas apretadas de flores siguiendo la loma
+      for (let fila = 0; fila < 3; fila++)
+        for (let x = -t.r1; x < 1600 + t.r1; x += t.r0 * 1.35) {
+          const r = t.r0 + azar() * (t.r1 - t.r0), xx = x + azar() * t.r0, yy = cima(xx) + fila * t.r0 * 1.1 + azar() * t.r0 * .5;
+          if (t.nombre === 'flores-rosa' && Math.abs(xx - ROSA_X) < SUELTAS_ANCHO && yy < t.arriba + SUELTAS_ALTO) { lista.push({xx, yy, r}); continue; }   // esta flor va suelta
+          tallo2(xx, yy, r);
+          g.drawImage(flor1, xx - r * 1.2, yy - r * 1.2, r * 2.4, r * 2.4);
+        }
+      // 2) el cuerpo de la loma: flores más sueltas, para que se vea el verde
+      for (let y = t.arriba + t.r * 4; y < y0 + alto + t.r1; y += t.r0 * 2.2)
+        for (let x = -t.r1; x < 1600 + t.r1; x += t.r0 * 2.6) {
+          if (azar() < .3) continue;
+          const r = (t.r0 + azar() * (t.r1 - t.r0)) * .85, xx = x + azar() * t.r0 * 1.5, yy = y + azar() * t.r0;
+          if (t.nombre === 'flores-rosa' && Math.abs(xx - ROSA_X) < SUELTAS_ANCHO && yy < t.arriba + SUELTAS_ALTO) { lista.push({xx, yy, r}); continue; }   // esta flor va suelta
+          tallo2(xx, yy, r);
+          g.drawImage(flor1, xx - r * 1.2, yy - r * 1.2, r * 2.4, r * 2.4);
+        }
+      if (t.nombre === 'flores-rosa') crearSueltas(lista, t);
+      if (conNombres) { g.font = `700 ${Math.max(6, t.r * 1.4)}px sans-serif`; g.fillStyle = '#ffffff'; g.fillText(t.nombre + '.png', i % 2 ? 1250 : 30, t.arriba + t.r * 5); }
+    }
+    capa.replaceChildren(tira, piso);
+  });
+  }
+// FLORES SUELTAS alrededor de la flor rosa (cada una es un <img> propio).
+// Son exactamente las mismas flores que tendría la capa flores-rosa en esa zona (mismo
+// dibujo, tamaño, lugar y tallo), así que no se notan hasta que se abren.
+const ROSA_X = 1056, SUELTAS_ANCHO = 90, SUELTAS_ALTO = 34;   // dónde van (en unidades del dibujo)
+const sueltas = [];
+// LÍNEAS DE VELOCIDAD de la caída: dónde va cada una (de -1 a 1 del ancho de la flor) y qué tan larga.
+const LINEAS_CAIDA = [[-.42, .8], [-.22, 1.15], [-.04, .7], [.16, 1.05], [.34, .85], [.5, .6]];
+const lineasCaida = [];
+const LINEAS_CAMION = [[-.75, .8], [-.4, 1.15], [0, .7], [.4, 1.05], [.75, .85]];   // [alto dentro del camión (-1 a 1), largo]
+const lineasCamion = [];
+function crearSueltas(lista, t) {
+  const caja = $('#floresSueltas');
+  caja.replaceChildren(); sueltas.length = 0;
+  let src = ILUSTRACIONES['flor-blanca'];
+  if (!src) {                                                   // una flor con tallo, dibujada igual que en la capa
+    const R = 20, cv = document.createElement('canvas');
+    cv.width = R * 2.4; cv.height = R * 3.9;
+    const g = cv.getContext('2d');
+    g.strokeStyle = t.linea; g.lineWidth = R * .15; g.beginPath(); g.moveTo(R * 1.2, R * 1.2); g.lineTo(R * 1.0, R * 3.7); g.stroke();
+    g.drawImage(sello(R, t.linea, 1), 0, 0, R * 2.4, R * 2.4);
+    src = cv.toDataURL();
+  }
+  for (const {xx, yy, r} of lista) {
+    const img = document.createElement('img');
+    img.className = 'obj'; img.alt = ''; img.src = src;
+    Object.assign(img.style, {left: (xx - r * 1.2) / 16 + '%', top: (yy - r * 1.2) / 9 + '%', width: r * 2.4 / 16 + '%', transformOrigin: '50% 90%'});
+    caja.append(img);
+    sueltas.push({img, lado: Math.sign(xx - ROSA_X) || 1, cerca: Math.max(0, 1 - Math.abs(xx - ROSA_X) / SUELTAS_ANCHO)});
+  }
+}
+function pintarCapas() {
+  pintarTiras();
+  document.querySelectorAll('img[data-capa]').forEach(img => img.src = ILUSTRACIONES[img.dataset.capa] || (como3D(img.dataset.capa) ? como3D(img.dataset.capa)() : dibujo(img.dataset.capa)));
+}
+function fotoRamo(w, h, colores, nombre, fondo) {
+  semilla = colores.join('').length * 13 + w;
+  const etiqueta = conNombres ? `<text x="24" y="${h - 24}" font-family="sans-serif" font-size="${Math.round(w / 32)}" font-weight="700" fill="${C.s4}">${nombre}</text>` : '';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${fondo}"/>${ramo(w * .5, h * .36, Math.min(w, h) * .22, colores, false)}${etiqueta}</svg>`);
+}
+
+// ---------- INICIO: carrusel ----------
+const pista = $('#pista');
+pista.innerHTML = FOTOS_CARRUSEL.map((f, i) =>
+  `<div class="slide"><img src="${f.foto || fotoRamo(1600, 900, f.colores, 'foto-carrusel-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB')}" alt="Ramo ${i + 1}"></div>`).join('');
+const slides = [...pista.children];
+$('#puntos').innerHTML = slides.map((_, i) => `<button type="button" aria-label="Foto ${i + 1}"></button>`).join('');
+const puntos = [...$('#puntos').children];
+const actual = () => Math.round(pista.scrollLeft / pista.clientWidth);
+const ir = i => { i = (i + slides.length) % slides.length; pista.scrollTo({left: slides[i].offsetLeft, behavior: 'smooth'}); };
+const marcarPunto = () => puntos.forEach((b, i) => b.setAttribute('aria-current', i === actual()));
+pista.addEventListener('scroll', marcarPunto, {passive: true});
+puntos.forEach((b, i) => b.addEventListener('click', () => ir(i)));
+$('#ant').addEventListener('click', () => ir(actual() - 1));
+$('#sig').addEventListener('click', () => ir(actual() + 1));
+pista.addEventListener('keydown', e => { if (e.key === 'ArrowRight') ir(actual() + 1); if (e.key === 'ArrowLeft') ir(actual() - 1); });
+let pausaCarrusel = 0;
+const pausar = () => pausaCarrusel = Date.now() + 8000;
+['pointerdown', 'focusin', 'wheel'].forEach(ev => pista.parentElement.addEventListener(ev, pausar, {passive: true}));
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!sinMovimiento) setInterval(() => { if (Date.now() > pausaCarrusel && $('#inicio').classList.contains('activa') && !document.hidden) ir(actual() + 1); }, SEGUNDOS_CARRUSEL * 1000);
+marcarPunto();
+$('#verMercadito').addEventListener('click', () => $('#mercadito').scrollIntoView({behavior: sinMovimiento ? 'auto' : 'smooth'}));
+
+// ---------- INICIO: el mercadito ----------
+const pesos = v => '$' + v.toLocaleString('es-MX');
+function pintarProductos() {
+  $('#productos').innerHTML = PRODUCTOS.map((x, i) => `
+    <article class="prod">
+      <img src="${x.foto || fotoRamo(800, 1000, x.colores, 'ramo-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB')}" alt="Ramo ${x.nombre}">
+      <div>
+        <h3>${x.nombre}</h3>
+        <p>${x.desc}</p>
+        <div class="pie"><span class="precio">${pesos(x.precio)}</span>
+          <a class="btn" target="_blank" rel="noopener" href="${wa(`Hola, quiero pedir el ramo "${x.nombre}" (${pesos(x.precio)}). ¿Está disponible?`)}">${iconoWA}Pedir por WhatsApp</a></div>
+      </div>
+    </article>`).join('');
+  $('#listaEventos').innerHTML = EVENTOS.map((x, i) => `
+    <article class="evento">
+      <img src="${x.foto || fotoRamo(1600, 1000, x.colores, 'evento-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB')}" alt="${x.titulo}">
+      <div><h3>${x.titulo}</h3><p>${x.texto}</p>
+        <a class="btn claro" target="_blank" rel="noopener" href="${wa(`Hola, quiero cotizar flores para ${x.titulo.toLowerCase()}.`)}">${iconoWA}Cotizar por WhatsApp</a></div>
+    </article>`).join('');
+}
+pintarProductos();
+
+// ---------- CONTACTO ----------
+$('#waContacto').href = wa('Hola, tengo una pregunta sobre sus flores.');
+$('#waContacto').insertAdjacentHTML('afterbegin', iconoWA);
+$('#numeroTexto').textContent = '+' + WHATSAPP + ' (número de ejemplo)';
+
+// ---------- NOSOTROS: pausas ----------
+E.titular.textContent = TITULAR_CAMPO;
+E.titularCamino.textContent = DESCANSOS_ACTIVOS ? TITULAR_CAMINO_DESCANSOS : TITULAR_CAMINO;
+$('#pausas').innerHTML = PAUSAS.map(x => `<div class="pausa"><h2>${x.titulo}</h2><p>${x.texto}</p></div>`).join('');
+const cartasPausa = [...document.querySelectorAll('.pausa')];
+
+pintarCapas();
+$('#nombres').addEventListener('click', e => {
+  conNombres = !conNombres;
+  e.currentTarget.textContent = conNombres ? 'Ocultar nombres de capas' : 'Mostrar nombres de capas';
+  pintarCapas(); pintarProductos();
+  pista.querySelectorAll('img').forEach((img, i) => { if (!FOTOS_CARRUSEL[i].foto) img.src = fotoRamo(1600, 900, FOTOS_CARRUSEL[i].colores, 'foto-carrusel-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB'); });
+});
+
+// ---------- NOSOTROS: el motor del recorrido ----------
+const historia = $('#historia'), escenario = $('#escenario');
+const U_CAMPO = 14;                                              // la escena 1 dura de 0 a 14
+// TRAMOS: cuánto scroll (en % de pantalla) mide cada unidad en cada parte del recorrido.
+const TRAMOS = [];
+{
+  const especiales = [[0, U_CAMPO, VH_POR_PASO], [33, SUELTA, ZOOM_ROSA_LARGO], [SUELTA, SUELTA + 2.5, CAIDA_LARGO], [SUELTA + 2.5, 43, CANASTA_LARGO], [MANEJA_DESDE, MANEJA_HASTA, MANEJA_LARGO], [ENTREGA_DESDE, ENTREGA_DESDE + ENTREGA_LARGO, ENTREGA_VH], [85, 93, FRENTE_LARGO], [SOLO_CAMPO_DESDE, SOLO_CAMPO_HASTA, SOLO_CAMPO_LARGO], [SOLO_CAMPO_HASTA, MANEJA_ARRIBA_HASTA, CIUDAD_LARGO], ...PAUSAS.filter(p => p.largo).map(p => [p.desde, p.hasta, p.largo])].sort((a, b) => a[0] - b[0]);
+  let u0 = 0;
+  for (const [a, b, vh] of especiales) { if (a > u0) TRAMOS.push([u0, a, VH_POR_UNIDAD]); TRAMOS.push([a, b, vh]); u0 = b; }
+  if (u0 < FIN_TOTAL) TRAMOS.push([u0, FIN_TOTAL, VH_POR_UNIDAD]);
+}
+function vhHasta(u) { let t = 0; for (const [a, b, vh] of TRAMOS) { if (u <= a) break; t += (Math.min(u, b) - a) * vh; } return t; }   // vh de scroll desde el inicio hasta u
+const altoHistoria = () => historia.style.height = (escenario.clientHeight * (1 + TRAMOS.reduce((s, [a, b, vh]) => s + (b - a) * vh, 0) / 100)) + 'px';
+// Momentos en que pasa cada capa: [scroll, posición de la cámara]
+const NUDOS_CAMARA = [[0, 0]];
+PASOS_CAMPO.forEach((p, i) => NUDOS_CAMARA.push([NUDOS_CAMARA[i][0] + p, i + 1]));
+NUDOS_CAMARA.push([NUDOS_CAMARA[NUDOS_CAMARA.length - 1][0] + 1, CAMARA_CAMPO_FIN]);
+const escalaPasos = U_CAMPO / NUDOS_CAMARA[NUDOS_CAMARA.length - 1][0];
+const limita = (v, a, b) => Math.min(b, Math.max(a, v));
+const op = (el, v) => el.style.opacity = v;
+const tf = (el, v) => el.style.transform = v;
+// Se vuelve rosa como TINTA EN AGUA: una mancha irregular nace en (ox, oy) (en % del dibujo, donde toca la flor)
+// y se va regando hasta cubrirlo todo. v va de 0 (nada) a 1 (todo rosa).
+function tinta(el, v, ox = 50, oy = 50) {
+  if (!el) return;
+  if (v <= 0) { el.style.opacity = 0; return; }
+  el.style.opacity = 1;
+  if (v >= 1) { el.style.clipPath = el.style.webkitClipPath = 'none'; return; }
+  const R = Math.hypot(Math.max(ox, 100 - ox), Math.max(oy, 100 - oy)) / .68 * Math.pow(v, 1.15), pts = [];
+  for (let i = 0; i < 48; i++) {
+    const a = i / 48 * 2 * Math.PI, f = 1 + .16 * Math.sin(3 * a + 5 * v) + .09 * Math.sin(7 * a + 2 - 3 * v) + .05 * Math.sin(11 * a + 1);
+    pts.push(`${(ox + Math.cos(a) * R * f).toFixed(2)}% ${(oy + Math.sin(a) * R * f).toFixed(2)}%`);
+  }
+  el.style.clipPath = el.style.webkitClipPath = `polygon(${pts.join(',')})`;
+}
+const rosa = (el, v, ox, oy) => tinta(el.querySelector('.rosa'), v, ox, oy);
+// Encuadre en celular: mueve el lienzo para que lo importante quede al centro.
+function encuadra(marco, foco) {
+  const sobra = Math.max(0, (marco.clientWidth - escenario.clientWidth) / 2);
+  const mover = limita((.5 - foco) * marco.clientWidth, -sobra, sobra);
+  tf(marco, `translate(calc(-50% + ${mover}px),-50%)`);
+  return mover;
+}
+
+// =====================================================================
+// CAMIÓN EN 3D
+// Un modelo sencillo del camión de pollero (cabina, chasis, caja con barandal, llantas) y la canasta
+// con flores y la rosa. Las medidas están en las mismas unidades del dibujo camion-lado (800 x 400),
+// así que de lado se ve igual que el dibujo. z = hacia la cámara (el costado que se ve es z = +166).
+// Se dibuja con cámara ortográfica (sin puntos de fuga), de caras planas de atrás hacia adelante.
+// =====================================================================
+var modeloCamion = null;   // se arma la primera vez que se usa
+function MODELO_CAMION() { return modeloCamion || (modeloCamion = (() => {
+  const caras = [], flores = [], F = CAMION_FONDO / 2;
+  const prisma = (perfil, z1, z2, relleno, linea) => {
+    caras.push({pts: perfil.map(([x, y]) => [x, y, z2]), relleno, linea});
+    caras.push({pts: perfil.map(([x, y]) => [x, y, z1]), relleno, linea});
+    perfil.forEach((a, i) => { const b = perfil[(i + 1) % perfil.length]; caras.push({pts: [[a[0], a[1], z2], [b[0], b[1], z2], [b[0], b[1], z1], [a[0], a[1], z1]], relleno, linea}); });
+  };
+  const caja = (x1, y1, x2, y2, z1, z2, relleno, linea) => prisma([[x1, y1], [x2, y1], [x2, y2], [x1, y2]], z1, z2, relleno, linea);
+  const circulo = (cx, cy, r, n = 18) => Array.from({length: n}, (_, i) => [cx + r * Math.cos(i * 2 * Math.PI / n), cy + r * Math.sin(i * 2 * Math.PI / n)]);
+  const rosa = C.p, linea = C.p2;
+  // chasis
+  caja(30, 285, 750, 311, -F + 30, F - 30, C.s4, C.s4);
+  caras.forEach(c => c.abajo = true);   // el chasis y las llantas van debajo de todo lo demás
+  // cabina (el mismo perfil del dibujo) y su ventana en los dos costados
+  const curva = (a, c, b, n = 6) => Array.from({length: n}, (_, i) => { const t = (i + 1) / n; return [(1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]]; });
+  prisma([[520, 290], [520, 130], ...curva([520, 130], [520, 100], [550, 100]), [660, 100], ...curva([660, 100], [690, 100], [710, 160]), [760, 200], [760, 290]], -F, F, rosa, linea);   // el mismo perfil del dibujo
+  for (const z of [F + .5, -F - .5]) caras.push({pts: [[560, 122, z], [652, 122, z], ...curva([652, 122], [670, 122], [684, 170], 5), [560, 170, z]].map(q => q.length === 3 ? q : [q[0], q[1], z]), relleno: C.s1, linea: C.s1});
+  caras.push({pts: [[700, 140, F - 30], [745, 190, F - 30], [745, 190, -F + 30], [700, 140, -F + 30]], relleno: C.s1, linea: C.s1, encima: true});   // parabrisas
+  // caja abierta: piso, paredes y barandal
+  caja(40, 280, 510, 290, -F, F, '#f8e4ea', linea);
+  for (const [z1, z2] of [[F - 10, F], [-F, -F + 10]]) {
+    caja(40, 245, 510, 290, z1, z2, rosa, linea);                               // pared
+    caja(40, 210, 510, 222, z1, z2, rosa, linea);                               // barandal de arriba
+    for (let x = 46; x <= 504; x += 57.25) caja(x - 5, 215, x + 5, 250, z1, z2, rosa, linea);   // postes
+  }
+  for (const [x1, x2] of [[40, 50], [500, 510]]) { caja(x1, 245, x2, 290, -F, F, rosa, linea); caja(x1, 210, x2, 222, -F, F, rosa, linea); }
+  // llantas
+  // llantas: cortadas en y = 291, justo debajo de la caja y la cabina, para que nunca la atraviesen
+  // (de lado no cambia nada: esa parte ya quedaba tapada por la caja y la cabina)
+  const a0 = Math.asin((291 - 320) / 48);
+  const rueda = cx => Array.from({length: 19}, (_, i) => { const a = a0 + i * (Math.PI - 2 * a0) / 18; return [cx + 48 * Math.cos(a), 320 + 48 * Math.sin(a)]; });
+  const antes = caras.length;
+  for (const cx of [150, 640]) for (const [z1, z2] of [[F - 40, F - 5], [-F + 5, -F + 40]]) {
+    prisma(rueda(cx), z1, z2, C.t, C.t);
+    caras.push({pts: circulo(cx, 320, 18).map(([x, y]) => [x, y, z2 > 0 ? z2 + .5 : z1 - .5]), relleno: C.s2, linea: C.s2});
+  }
+  caras.slice(antes).forEach(c => c.abajo = true);
+  // canastas: conos cortados de 128 de ancho arriba y 104 abajo. La de la rosa va en x = 180 (toda rosa,
+  // flores incluidas, para que destaque) y la caja va llena de canastas normales (blancas, con flores blancas)
+  const canastaEn = (cx, cz, relleno, lin, petalo, centro, marca) => {
+    const n = 20, ya = 213, yb = 279, ra = 64, rb = 52, extra = marca ? {canasta: true} : {};
+    for (let i = 0; i < n; i++) {
+      const a1 = i * 2 * Math.PI / n, a2 = (i + 1) * 2 * Math.PI / n;
+      caras.push({pts: [[cx + ra * Math.cos(a1), ya, cz + ra * Math.sin(a1)], [cx + ra * Math.cos(a2), ya, cz + ra * Math.sin(a2)], [cx + rb * Math.cos(a2), yb, cz + rb * Math.sin(a2)], [cx + rb * Math.cos(a1), yb, cz + rb * Math.sin(a1)]], relleno, linea: lin, ...extra});
+    }
+    caras.push({pts: Array.from({length: n}, (_, i) => [cx + ra * Math.cos(i * 2 * Math.PI / n), ya, cz + ra * Math.sin(i * 2 * Math.PI / n)]), relleno, linea: lin, tapa: true, ...extra});
+    [[-38, -20], [-14, -34], [12, -30], [36, -14], [-30, 14], [-4, 4], [24, 20], [-12, 36], [14, 40], [40, 10]].forEach(([dx, dz]) => flores.push({p: [cx + dx, 205, cz + dz], r: 13, petalo, centro, ...extra}));
+  };
+  for (const cx of [320, 436]) for (const cz of [-80, 80]) canastaEn(cx, cz, '#fff', C.s3, '#fff', C.s3, false);
+  canastaEn(180, 0, C.pc, linea, C.pc, C.p2, true);
+  // la rosa: el mismo dibujo flor-rosa, en el mismo lugar y giro que en la carga 2D de la escena 3
+  flores.push({p: [180, 188.94, 0], rosa: true, canasta: true});
+  return {caras, flores};
+})()); }
+// Dibuja el modelo girado "grados" (0 = de lado, 90 = desde arriba). aPantalla pasa un punto del
+// dibujo camion-lado (ya girado) a pixeles; escala = cuántos pixeles mide una unidad del dibujo.
+function pintaCamion3D(g, grados, aPantalla, escala, opc = {}) {
+  const a = grados * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), yc = 233.75;
+  const gira = ([x, y, z]) => [x, yc + (y - yc) * ca + z * sa, -(y - yc) * sa + z * ca];
+  const lista = [];
+  const usa = x => !(opc.solo === 'camion' && x.canasta) && !(opc.solo === 'canasta' && !x.canasta) && !(opc.sinRosa && x.rosa);
+  const pinta = col => opc.blanco ? ({[C.p]: '#fff', '#f8e4ea': '#fff', [C.pc]: '#fff', [C.p2]: C.s4}[col] || col) : col;
+  for (const c of MODELO_CAMION().caras) {
+    if (!usa(c)) continue;
+    const p = c.pts.map(gira);
+    lista.push({tipo: 0, c, p, z: p.reduce((s, q) => s + q[2], 0) / p.length + (c.encima ? 2 : 0) + (c.tapa ? .5 : 0) - (c.abajo ? 1000 : 0)});
+  }
+  // la rosa va detrás de la canasta y sus flores al verse de lado (como en el dibujo 2D) y encima al subir
+  for (const f of MODELO_CAMION().flores) { if (!usa(f)) continue; const p = gira(f.p); lista.push({tipo: 1, f, p, z: p[2] + 3 - (f.rosa ? 60 * Math.max(0, 1 - grados / 15) : 0)}); }
+  lista.sort((m, n) => m.z - n.z);
+  g.lineJoin = 'round';
+  for (const it of lista) {
+    if (it.tipo === 0) {
+      g.beginPath();
+      it.p.forEach((q, i) => { const [sx, sy] = aPantalla(q); i ? g.lineTo(sx, sy) : g.moveTo(sx, sy); });
+      g.closePath();
+      g.fillStyle = pinta(it.c.relleno); g.fill();
+      g.strokeStyle = pinta(it.c.linea); g.lineWidth = Math.max(.6, 3 * escala); g.stroke();
+    } else if (it.f.rosa) {
+      const [sx, sy] = aPantalla(it.p); dibujaRosa(g, sx, sy, escala * 21.76 / 120);
+    } else {
+      const [sx, sy] = aPantalla(it.p), r = it.f.r * escala;
+      g.lineWidth = Math.max(.5, r * .08); g.strokeStyle = pinta(it.f.centro); g.fillStyle = pinta(it.f.petalo);
+      for (let i = 0; i < 5; i++) { const an = (i * 72 - 90) * Math.PI / 180; g.beginPath(); g.arc(sx + Math.cos(an) * r * .6, sy + Math.sin(an) * r * .6, r * .5, 0, 7); g.fill(); g.stroke(); }
+      g.fillStyle = it.f.centro; g.beginPath(); g.arc(sx, sy, r * .3, 0, 7); g.fill();
+    }
+  }
+}
+// El dibujo flor-rosa (120 x 220) con su centro en (60, 48), girado 40 grados como en la carga.
+function dibujaRosa(g, sx, sy, s) {
+  g.save(); g.translate(sx, sy); g.rotate(40 * Math.PI / 180); g.scale(s, s); g.translate(-60, -48);
+  g.lineCap = 'butt'; g.beginPath(); g.moveTo(60, 70); g.quadraticCurveTo(52, 150, 60, 220); g.strokeStyle = C.s4; g.lineWidth = 6; g.stroke();
+  g.save(); g.translate(80, 140); g.rotate(-30 * Math.PI / 180); g.beginPath(); g.ellipse(0, 0, 22, 9, 0, 0, 2 * Math.PI); g.fillStyle = C.s3; g.fill(); g.restore();
+  g.fillStyle = C.p; g.strokeStyle = C.p2; g.lineWidth = 2.4;
+  for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180; g.beginPath(); g.arc(60 + Math.cos(a) * 24, 48 + Math.sin(a) * 24, 20, 0, 2 * Math.PI); g.fill(); g.stroke(); }
+  g.fillStyle = C.p2; g.beginPath(); g.arc(60, 48, 12, 0, 2 * Math.PI); g.fill();
+  g.restore();
+}
+// Los dibujos 2D de lado (camion-lado, camion-lado-rosa, canasta, canasta-rosa) salen del mismo modelo 3D
+// visto de lado, para que al cambiar del 2D al 3D no se note nada. La rosa sigue siendo la imagen flor-rosa.
+function camionLadoComo3D(blanco) {       // 800 x 400 como el dibujo camion-lado, sin la canasta
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 800;
+  pintaCamion3D(cv.getContext('2d'), 0, ([x, y]) => [2 * x, 2 * y], 2, {blanco, solo: 'camion'});
+  return cv.toDataURL();
+}
+function canastaComo3D(blanco) {          // 400 x 300 como el dibujo canasta, sin la rosa
+  const cv = document.createElement('canvas'); cv.width = 800; cv.height = 600;
+  pintaCamion3D(cv.getContext('2d'), 0, ([x, y]) => [2 * (2.5 * x - 250), 2 * (2.5 * y - 412.5)], 5, {blanco, solo: 'canasta', sinRosa: true});
+  return cv.toDataURL();
+}
+function como3D(capa) {   // es función (no const) porque pintarCapas se llama antes de esta línea
+  return {'camion-arriba-rosa': camionArribaComo3D, 'camion-lado': () => camionLadoComo3D(true), 'camion-lado-rosa': () => camionLadoComo3D(false), 'canasta': () => canastaComo3D(true), 'canasta-rosa': () => canastaComo3D(false)}[capa];
+}
+// =====================================================================
+// ENTORNO EN 3D: carretera, campos, árboles y montañas, en las mismas unidades del camión (el suelo está
+// en y = 368, donde tocan las llantas; z = hacia la cámara). El camión va en su carril (de z = -210 a 210).
+// De lado la cámara del entorno ve el suelo un poco desde arriba (8°) para que se vea la carretera, y
+// sube junto con la del camión hasta 90°. Nada se mueve solo: el entorno avanza hacia la izquierda solo
+// con el scroll, de MANEJA_DESDE hasta MANEJA_ARRIBA_HASTA (de lado, al subir la cámara y desde arriba).
+// =====================================================================
+const ENTORNO_DE_LADO = 5;                       // qué tan desde arriba ve la cámara el suelo de lado (menos = más a ras de tierra)
+const entorno = {s: 0, ver2: false, ver3: false, clave3: ''};
+var ENTORNO = null;
+function MODELO_ENTORNO() { return ENTORNO || (ENTORNO = (() => {
+  let r = 11; const az = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const campos = [], arboles = [], montes = [];
+  [[-1200, -880, 0], [-1950, -1290, 1], [-2700, -2040, 0], [300, 720, 1], [1010, 1500, 0], [1590, 2100, 1], [2190, 2800, 0]].forEach(([z1, z2, o]) => { for (let i = 0; i < 10; i++) campos.push({x: i * 500 + 30, w: 440, z1, z2, color: (i + o) % 2 ? C.s1 : C.s3}); });
+  for (let i = 0; i < 16; i++) arboles.push({x: i * 312 + az() * 150, z: -760 - az() * 80, h: 80 + az() * 60, r: 42 + az() * 26});
+  for (let i = 0; i < 10; i++) arboles.push({x: i * 500 + 240 + az() * 120, z: -1230 - az() * 40, h: 90 + az() * 70, r: 50 + az() * 30});
+  for (let i = 0; i < 12; i++) arboles.push({x: i * 416 + az() * 200, z: 820 + az() * 140, h: 45 + az() * 10, r: 30 + az() * 6});
+  for (const z of [-1995, 1545, 2145]) for (let i = 0; i < 12; i++) arboles.push({x: i * 416 + az() * 200, z: z + az() * 20 - 10, h: 45 + az() * 10, r: 26 + az() * 8});
+  for (let i = 0; i < 7; i++) montes.push({x: i * 857 + az() * 300, z: -2350 - az() * 400, R: 600 + az() * 300, H: 210 + az() * 170, color: i % 2 ? C.s1 : '#d9e3d5'});
+  return {campos, arboles, montes};
+})()); }
+// grados = giro de la cámara del camión (0 de lado, 90 desde arriba); capa = 'fondo' o 'frente'
+function pintaEntorno(g, grados, aPantalla, escala, s, capa) {
+  const ae = (ENTORNO_DE_LADO + (90 - ENTORNO_DE_LADO) * grados / 90) * Math.PI / 180, ce = Math.cos(ae), se = Math.sin(ae);
+  const yc = 233.75, D = 134.25 * (Math.cos(grados * Math.PI / 180) - ce);   // así el carril queda justo debajo de las llantas
+  const P = ([x, y, z]) => aPantalla([x, yc + (y - yc) * ce + z * se + D]);
+  const SUELO = 368, X0 = -2300, W = 5000, XM0 = -3000, WM = 6000;
+  // PARALLAX de lado: mientras maneja de lado, lo lejano avanza más despacio y lo cercano más rápido
+  // (z = 0 es el carril del camión). Desde que sube la cámara todo avanza igual, así que arriba no se nota.
+  const sL = entorno.sLado || 0, prof = z => limita(1100 / (1100 - z), .35, 1.6);
+  const corre = z => s + sL * (prof(z) - 1);                                      // cuánto ha avanzado lo que está a esa distancia
+  const vuelta = (x, x0, w, f = 1, z = 0) => ((x - (f === 1 ? corre(z) : s * f) - x0) % w + w) % w + x0;
+  const poli = (pts, relleno, linea, lw) => { g.beginPath(); pts.forEach((q, i) => { const [a, b] = P(q); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); g.fillStyle = relleno; g.fill(); if (linea) { g.strokeStyle = linea; g.lineWidth = lw * escala; g.lineJoin = 'round'; g.stroke(); } };
+  const piso = (x1, x2, z1, z2, relleno) => poli([[x1, SUELO, z1], [x2, SUELO, z1], [x2, SUELO, z2], [x1, SUELO, z2]], relleno);
+  const arbol = a => {
+    const x = vuelta(a.x, X0, W, 1, a.z), [bx, by] = P([x, SUELO, a.z]), [cx, cy] = P([x, SUELO - a.h, a.z]);
+    g.strokeStyle = C.s4; g.lineWidth = a.r * .28 * escala; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx, by); g.lineTo(cx, cy); g.stroke();
+    g.beginPath(); g.arc(cx, cy, a.r * escala, 0, 2 * Math.PI); g.fillStyle = C.s3; g.fill(); g.strokeStyle = C.s4; g.lineWidth = 3 * escala; g.stroke();
+  };
+  const M = MODELO_ENTORNO();
+  g.lineCap = 'butt';
+  if (capa === 'frente') { M.arboles.filter(a => a.z > 300).sort((a, b) => a.z - b.z).forEach(arbol); return; }
+  // montañas: conos (su silueta es la envolvente de la base y la punta), más lentas para que se sientan lejos
+  for (const m of [...M.montes].sort((a, b) => a.z - b.z)) {
+    const x = vuelta(m.x, XM0, WM, .15), pts = [P([x, SUELO - m.H, m.z])];
+    for (let i = 0; i < 24; i++) pts.push(P([x + m.R * Math.cos(i * Math.PI / 12), SUELO, m.z + m.R * Math.sin(i * Math.PI / 12)]));
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cruz = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), abajo = [], arriba = [];
+    for (const q of pts) { while (abajo.length > 1 && cruz(abajo[abajo.length - 2], abajo[abajo.length - 1], q) <= 0) abajo.pop(); abajo.push(q); }
+    for (const q of [...pts].reverse()) { while (arriba.length > 1 && cruz(arriba[arriba.length - 2], arriba[arriba.length - 1], q) <= 0) arriba.pop(); arriba.push(q); }
+    const casco = abajo.slice(0, -1).concat(arriba.slice(0, -1));
+    g.beginPath(); casco.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.closePath();
+    g.fillStyle = m.color; g.fill(); g.strokeStyle = C.s2; g.lineWidth = 3 * escala; g.lineJoin = 'round'; g.stroke();
+  }
+  piso(-9000, 9000, -2900, 6000, C.s2);                                          // el suelo (tapa el pie de las montañas)
+  // campos; desde CIUDAD_EMPIEZA (en el camino, no en la pantalla) se van volviendo cuadras de ciudad:
+  // un edificio y un campo, luego dos edificios y un campo, y así hasta que todo es ciudad
+  for (const c of M.campos) {
+    const zc = (c.z1 + c.z2) / 2, off = corre(zc) - s, j0 = Math.ceil((ciudadEmpieza() + off - 30) / 500);
+    const x = vuelta(c.x, X0, W, 1, zc), j = Math.round((x + s + off - 30) / 500), m = j - j0;
+    if (m >= 0 && CIUDAD_PATRON(m)) {
+      const r = ((j * 7919 + c.z1 * 31) % 97 + 97) % 97 / 97;                     // cada edificio un poco distinto
+      piso(x - 30, x + c.w + 30, c.z1, c.z2, '#eef1ec');                          // la cuadra
+      poli([[x + 20 + r * 40, SUELO, c.z1 + 30], [x + c.w - 20, SUELO, c.z1 + 30], [x + c.w - 20, SUELO, c.z2 - 30], [x + 20 + r * 40, SUELO, c.z2 - 30]], '#fff', C.s2, 4);   // el edificio (su azotea)
+      piso(x + 70 + r * 40, x + 170 + r * 40, c.z1 + 70, c.z1 + 150, C.s1);       // un tinaco o cuarto en la azotea
+    } else piso(x, x + c.w, c.z1, c.z2, c.color);
+  }
+  piso(-9000, 9000, -686, 230, '#f4f6f2');                                        // la carretera
+  const sr = corre(-228), x0 = ((X0 - sr) % 200 + 200) % 200 + X0 - 200;          // las rayas avanzan con el camión
+  for (let x = x0; x < X0 + W; x += 200) piso(x, x + 110, -246, -210, C.s3);
+  M.arboles.filter(a => a.z <= 300).sort((a, b) => a.z - b.z).forEach(arbol);
+}
+// cuántos pixeles baja el camión de lado para que su centro (y = 583 del lienzo) quede en CAMION_LADO_ALTURA
+function bajaLado(k) { const H = escenario.clientHeight; return Math.max(0, CAMION_LADO_ALTURA * H - H / 2 - 133 * k); }
+// dónde empieza la ciudad en el camino: justo afuera de la pantalla (a la derecha) cuando termina el tramo de solo campo
+function ciudadEmpieza() { return avance(SOLO_CAMPO_HASTA) + 2550; }
+// cuánto ha avanzado el entorno en el punto u (siempre igual de rápido por vh; al doble desde que se va el camión)
+function avance(u) {
+  const a = vhHasta(limita(u, MANEJA_DESDE, MANEJA_ARRIBA_HASTA)) - vhHasta(MANEJA_DESDE);
+  const b = vhHasta(limita(u, SOLO_CAMPO_DESDE, MANEJA_ARRIBA_HASTA)) - vhHasta(SOLO_CAMPO_DESDE);
+  return MANEJA_RAPIDEZ * (a + b * (CIUDAD_RAPIDEZ - 1));
+}
+// 1 = edificio, 0 = campo: 1 edificio y 1 campo, 2 y 1, 3 y 1, y luego puro edificio
+const CIUDAD_SECUENCIA = [1, 0, 1, 1, 0];   // después de esto, puro edificio (al final de la escena ya todo es ciudad)
+function CIUDAD_PATRON(m) { return m >= CIUDAD_SECUENCIA.length ? 1 : CIUDAD_SECUENCIA[m]; }
+function lienzo(cv) {
+  const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  return {g, W, H};
+}
+// del dibujo camion-lado (en 480, 396, a 0.8 del lienzo) a la pantalla, con la cámara 2D de la escena 3
+function mapaEscena3(W, H, escCam2, subeCam2, mover2, k) {
+  const izq = W / 2 - 800 * k + mover2, arr = H / 2 - 450 * k;
+  return ([x, y]) => { const X = 480 + .8 * x, Y = 396 + .8 * y; return [izq + (800 + escCam2 * (X - 800)) * k, arr + (540 + escCam2 * (Y - 540) + subeCam2) * k]; };
+}
+function dibujaEntorno2() {
+  const e = entorno;
+  for (const [cv, capa] of [[E.entornoFondo, 'fondo'], [E.entornoFrente, 'frente']]) {
+    const {g, W, H} = lienzo(cv);
+    pintaEntorno(g, e.grados, mapaEscena3(W, H, e.esc, e.sube, e.mover2, e.k), .8 * e.esc * e.k, e.s, capa);
+  }
+}
+function dibujaEntorno3(k, mover) {   // la escena 4: el entorno desde arriba, en toda la pantalla (el marco va al centro, movido "mover")
+  const cv = E.entornoArriba, clave = [entorno.s, cv.clientWidth, cv.clientHeight, mover].join();
+  if (clave === entorno.clave3) return;
+  entorno.clave3 = clave;
+  const {g, W, H} = lienzo(cv), izq = W / 2 - 800 * k + mover, arr = H / 2 - 450 * k;
+  const mapa = ([x, y]) => { const X = 800 + CAM2_FIN_ESC * (480 + .8 * x - 800), Y = 540 + CAM2_FIN_ESC * (396 + .8 * y - 540) + CAM2_FIN_SUBE; return [izq + X * k, arr + Y * k]; };
+  pintaEntorno(g, 90, mapa, .8 * CAM2_FIN_ESC * k, entorno.s, 'fondo');
+  pintaEntorno(g, 90, mapa, .8 * CAM2_FIN_ESC * k, entorno.s, 'frente');
+}
+function dibujaCamion3D(grados, escCam2, subeCam2, mover2, k) {
+  const cv = E.camion3d, dpr = Math.min(2, devicePixelRatio || 1);
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const izq = W / 2 - 800 * k + mover2, arr = H / 2 - 450 * k;
+  // del dibujo camion-lado (en 480, 396, a 0.8 del lienzo) a la cámara 2D de la escena 3
+  const pantalla = ([x, y]) => { const X = 480 + .8 * x, Y = 396 + .8 * y; return [izq + (800 + escCam2 * (X - 800)) * k, arr + (540 + escCam2 * (Y - 540) + subeCam2) * k]; };
+  pintaCamion3D(g, grados, pantalla, .8 * escCam2 * k);
+}
+// El camión desde arriba de la escena 4 (camion-arriba-rosa) es el mismo modelo 3D visto desde arriba,
+// así que al cambiar del 3D al 2D se ve idéntico. Su imagen ocupa 656, 342, 288 x 144 en el lienzo.
+function camionArribaComo3D() {
+  const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 600;
+  const s = 1200 / 288;
+  const mapa = ([x, y]) => { const X = 800 + CAM2_FIN_ESC * (480 + .8 * x - 800), Y = 540 + CAM2_FIN_ESC * (396 + .8 * y - 540) + CAM2_FIN_SUBE; return [(X - 656) * s, (Y - 342) * s]; };
+  pintaCamion3D(cv.getContext('2d'), 90, mapa, .8 * CAM2_FIN_ESC * s);
+  return cv.toDataURL();
+}
+
+function actualizar() {
+  if (!$('#nosotros').classList.contains('activa')) return;
+  const r = historia.getBoundingClientRect();
+  const vhPx = escenario.clientHeight / 100;
+  let y = Math.max(0, -r.top), u = FIN_TOTAL;                         // en qué punto vamos (0 a FIN)
+  for (const [a, b, vh] of TRAMOS) { const largo = (b - a) * vh * vhPx; if (y <= largo) { u = a + y / (vh * vhPx); break; } y -= largo; }
+  const st = (a, b) => { const t = limita((u - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }; // avance suave entre a y b
+  entorno.s = avance(u); entorno.sLado = avance(Math.min(u, MANEJA_HASTA));   // cuánto ha manejado el camión (sLado: lo de lado, ahí hay parallax)
+  const k = E.m1.clientWidth / 1600, px = v => v * k;           // medidas del dibujo (1600 x 900) a pixeles
+  const marcos = document.querySelectorAll('.marco');
+
+  op(E.pistaScroll, 1 - st(.5, 2));
+  E.barra.style.width = (u / FIN_TOTAL * 100) + '%';
+
+  // ---------------- ESCENA 1: EL CAMPO (0 a 14) ----------------
+  op(E.e1, u < 45.5 ? 1 : 0);   // se queda entera debajo mientras entra la escena 3 encima (si las dos van a medias se ve blanquizco)
+  let camZ = CAMARA_CAMPO_FIN;                                    // CÁMARA del campo: sigue el ritmo de PASOS_CAMPO
+  const paso = u / escalaPasos;
+  for (let i = 1; i < NUDOS_CAMARA.length; i++) {
+    const [p0, z0] = NUDOS_CAMARA[i - 1], [p1, z1] = NUDOS_CAMARA[i];
+    if (paso <= p1) { camZ = z0 + (z1 - z0) * (paso - p0) / (p1 - p0); break; }
+  }           // CÁMARA del campo: cuánto avanza (se detiene frente a flores-5)
+  document.querySelectorAll('[data-prof]').forEach(el => {
+    const d = +el.dataset.prof, falta = d - camZ;          // qué tan lejos queda la capa de la cámara
+    const s = falta > .02 ? Math.min(d / falta, 60) : 60;
+    el.style.transform = `scale(${s})`;
+    // Solo las capas que la cámara atraviesa se desvanecen, y ya que están pegadas a la cámara.
+    // La flor rosa, flores-rosa y todo lo de atrás nunca se hacen transparentes.
+    el.style.opacity = d < CAMARA_CAMPO_FIN ? 1 - limita((s - 7) / 10, 0, 1) : 1;
+  });
+
+  // ---------------- TITULAR DEL CAMPO ----------------
+  const tInicio = NUDOS_CAMARA[TITULAR_EN_CAPA - 1][0] * escalaPasos;   // cuando la capa anterior ya pasó
+  const tFin = NUDOS_CAMARA[TITULAR_EN_CAPA][0] * escalaPasos;          // cuando pasa la capa del titular
+  const baja = DESCANSOS_ACTIVOS ? st(0, 1.5) : st(tInicio, tFin), seVa = DESCANSOS_ACTIVOS ? st(tFin + .45, tFin + 1.1) : st(12.5, 14);   // con descansos: baja desde el primer scroll, se queda en la pausa y se va en cuanto sigues
+  tf(E.titular, `translate(-50%,${-150 + 150 * baja - 60 * seVa}%)`);
+  op(E.titular, Math.min(1, baja * 3) * (1 - seVa));
+  // ---------------- TITULAR DEL CAMINO: baja al empezar a manejar y se va antes de que suba la cámara ----------------
+  const bajaCamino = DESCANSOS_ACTIVOS ? st(42.6, 44) : st(MANEJA_DESDE + .5, MANEJA_DESDE + 2);
+  const seVaCamino = DESCANSOS_ACTIVOS ? st(AVE_DESDE - .6, AVE_DESDE) : st(MANEJA_HASTA - 1, MANEJA_HASTA + .3);   // con descansos: hasta antes del ave
+  tf(E.titularCamino, `translate(-50%,${-150 + 150 * bajaCamino - 60 * seVaCamino}%)`);
+  op(E.titularCamino, Math.min(1, bajaCamino * 3) * (1 - seVaCamino));
+
+  // ---------------- ESCENA 2: EL GRANJERO (20 a 44) ----------------
+  // El granjero sale despacio mientras está el texto de la pausa 1 (de 14 a 28):
+  // primero se asoma inclinado hacia las flores y poco a poco se endereza.
+  const asoma = st(14, 17), sube = st(17, 27);                               // se asoma inclinado y luego sube despacio
+  const endereza = st(16, 28);                                               // de inclinado (40°) a derecho
+  const bajo = px(160 - 100 * asoma - 60 * sube);
+  E.granjero.style.transformOrigin = '50% 78%';                              // gira desde la cintura
+  const retira = st(SUELTA, SUELTA + 1.2);                                   // al soltar la flor, retira el brazo hacia arriba y sale de la pantalla
+  tf(E.granjero, `translateY(${bajo - px(450) * retira}px) rotate(${40 * (1 - endereza)}deg)`);
+  op(E.granjero, u < 14 ? 0 : 1);
+  rosa(E.granjero, st(30, 33), 72, 40);                                                // su ropa se vuelve rosa al tocar la flor
+  const camBase = 1 + 1.4 * st(28, 33);                                      // CÁMARA: zoom a la mano
+  const cortada = u >= 33;
+  op(E.florCampo, cortada ? 0 : 1);
+  op(E.florMano, cortada && u < SUELTA ? 1 : 0);                            // al soltarla, la que cae es florCae
+  // FLORES SUELTAS: se abren a los lados SOLO cuando el granjero ya alzó la flor rosa (33 a 35.5)
+  const abre = st(33, 35.5);
+  for (const f of sueltas) tf(f.img, `translateX(${f.lado * f.cerca * abre * px(6)}px) rotate(${f.lado * f.cerca * abre * 25}deg)`);
+  const mover = encuadra(E.m1, .5 + .15 * st(18, 28) + .03 * st(33, 38));
+
+  // ---------------- SU BRAZO ALZA LA FLOR (33 a 35.5) ----------------
+  const alza = st(33, 35.5);
+  const ang = BRAZO_ABAJO.ang + (BRAZO_ARRIBA.ang - BRAZO_ABAJO.ang) * alza;
+  const largo = BRAZO_ABAJO.largo + (BRAZO_ARRIBA.largo - BRAZO_ABAJO.largo) * alza;
+  // Cuando empieza el zoom su cuerpo se va rápido abajo a la izquierda, y el brazo se estira
+  // desde el hombro (que se va con el cuerpo) hasta la mano (que se queda con la flor).
+  // Durante el zoom su cuerpo (sombrero, cara) se va hacia abajo a la izquierda, en la misma
+  // dirección del brazo: así el brazo solo se alarga hacia fuera de la pantalla y no se nota.
+  const aparta = st(LIMPIA_EMPIEZA, LIMPIA_EMPIEZA + 1.5), seVaCuerpo = st(LIMPIA_EMPIEZA, LIMPIA_EMPIEZA + 1.5);
+  const radB = ang * Math.PI / 180;
+  const cuerpoX = -Math.cos(radB) * 700 * seVaCuerpo, cuerpoY = -Math.sin(radB) * 700 * seVaCuerpo;   // cuánto se movió su cuerpo (unidades del dibujo)
+  tf(E.cuerpo, `translate(${px(cuerpoX)}px,${px(cuerpoY)}px)`);
+  rosa(E.brazo, st(30, 33), 92, 50);                                                   // su manga también se vuelve rosa
+  const rad = ang * Math.PI / 180;
+  const manoX = 174.1 + 170 * largo * Math.cos(rad), manoY = 208.2 + 170 * largo * Math.sin(rad);   // la mano, dentro de la caja del granjero
+  const bx = manoX - 174.1 - cuerpoX, by = manoY - 208.2 - cuerpoY;           // del hombro (ya movido) a la mano
+  const grueso = 1 + (BRAZO_CRECE - 1) * st(ZOOM_EMPIEZA - .6, ZOOM_EMPIEZA + 1.2);   // el brazo engorda un poco al empezar el zoom
+  tf(E.brazo, `translate(${px(cuerpoX)}px,${px(cuerpoY)}px) rotate(${Math.atan2(by, bx) * 180 / Math.PI}deg) scale(${Math.hypot(bx, by) / 170},${grueso})`);
+  E.manoGranjero.style.left = (manoX - 20) / 2.56 + '%';                   // la mano no engorda: queda escondida detrás de la flor
+  E.manoGranjero.style.top = (manoY - 20) / 4.437 + '%';
+  const rx = 830.4 + manoX, ry = 214.2 + manoY;                              // la cabeza de la flor rosa va en su mano (en el dibujo)
+  tf(E.florMano, `translate(${px(rx - 1056)}px,${px(ry - 495.8)}px) rotate(${FLOR_INCLINA * alza}deg)`);   // la flor va en su mano, un poco inclinada
+
+  // ---------------- ZOOM A LA ROSA (33 a 41.5) ----------------
+  // Mientras alza la flor, la cámara la sigue a medias (se ve cómo sube). Cuando el brazo va
+  // como a 45° (ZOOM_EMPIEZA) le hace zoom hasta llenar casi toda la pantalla. Antes de eso
+  // (desde LIMPIA_EMPIEZA) todo lo demás se hace a un lado: el sol se va arriba, el granjero se
+  // va abajo y el campo baja. Solo quedan la flor, su brazo y el cielo.
+  const zoom = st(ZOOM_EMPIEZA, ZOOM_EMPIEZA + 3.5);
+  const sigue = .5 * st(33, 35) + .5 * st(ZOOM_EMPIEZA, ZOOM_EMPIEZA + 1.5);
+  tf(E.sol, `translate(${px(600) * aparta}px,${-px(600) * aparta}px)`);           // el sol y las nubes se van arriba
+  tf(E.campoAtras, `translateY(${px(700) * aparta}px)`);                          // el campo baja
+  tf(E.campoDelante, `translateY(${px(700) * aparta}px)`);
+  const visW = escenario.clientWidth / k, visH = escenario.clientHeight / k;  // lo que se ve, en unidades del dibujo
+  const enCelular = escenario.clientWidth <= 600;                            // en celular la tarjeta va abajo
+  const metaX = 800 - mover / k, metaY = 450 + visH * (enCelular ? 0 : .03);  // a dónde llega la flor (centro de la pantalla)
+  const zMax = Math.max(1, Math.min(ZOOM_ROSA_TAMANO * visW, (enCelular ? .62 : .5) * visH) / (79.8 * camBase));   // en compu un poco menos, para que se vea la mano
+  const camEsc = camBase * Math.pow(zMax, zoom);
+  // Primero la centra (en 1.5) y ya centrada solo crece: su centro ya no se mueve hasta que la suelta.
+  const centra = st(ZOOM_EMPIEZA, ZOOM_EMPIEZA + 1.5);
+  const ax = 1056 + (metaX - 1056) * centra, ay = 495 + (metaY - 495) * centra;
+  const camX = sigue * (ax - 1056 - camEsc * (rx - 1056)), camY = sigue * (ay - 495 - camEsc * (ry - 495));
+  tf(E.cam1, `translate(${px(camX)}px,${px(camY)}px) scale(${camEsc})`);
+  // EFECTO VÉRTIGO: cada capa del fondo crece menos que la rosa (según qué tan lejos está) y se abre a los
+  // lados al mismo ritmo que el zoom. La rosa se queda en su lugar, y nunca se ve la orilla de una capa.
+  {
+    const escMax = 2.4 * zMax, q = escMax > 1 ? limita(Math.log(camEsc) / Math.log(escMax), 0, 1) : 0;
+    const vW = escenario.clientWidth, vH = escenario.clientHeight, mW = E.m1.clientWidth, mH = mW * 9 / 16;
+    const fx = rx * k, fy = ry * k;                                          // la rosa en el lienzo
+    const Tx = vW / 2 - mW / 2 + mover + .66 * mW + px(camX) + camEsc * (fx - .66 * mW);   // y en la pantalla
+    const Ty = vH / 2 - mH / 2 + .55 * mH + px(camY) + camEsc * (fy - .55 * mH);
+    const cubreX = Math.max(Tx / fx, (vW - Tx) / (mW - fx)), cubreY = Math.max(Ty / fy, (vH - Ty) / (mH - fy));
+    E.campoAtras.style.filter = q > .01 ? `blur(${(VERTIGO_DESENFOCA * q).toFixed(2)}px)` : '';   // el lente enfoca la rosa: el fondo se desenfoca un poco
+    for (const [id, d] of Object.entries(VERTIGO_CAPAS)) {
+      const pc = limita(camZ / CAMARA_CAMPO_FIN, 0, 1);                     // cuánto ha avanzado la cámara entre las flores
+      const estira = (1 + VERTIGO_ESTIRA * (1 - d) * q) * (1 + VERTIGO_CAMPO_ESTIRA * (1 - d) * pc);   // sin deformarse más que eso
+      const sy = Math.max(Math.pow(camEsc, d) * (1 + VERTIGO_CAMPO_CRECE * d * pc), cubreY, cubreX / estira), sx = sy * estira;
+      const el = E[id], antes = id === 'sol' ? `translate(${px(600) * aparta}px,${-px(600) * aparta}px) ` : '';
+      el.style.transformOrigin = `${rx / 16}% ${ry / 9}%`;
+      tf(el, `${antes}scale(${sx / camEsc},${sy / camEsc})`);
+    }
+  }
+
+  // ---------------- LA FLOR CAE A LA CANASTA (39 a 43) ----------------
+  // 1) En SUELTA el granjero suelta la flor: cae hacia abajo girando, del mismo tamaño, mientras
+  //    sube una canasta grande (proporcional a la flor) que ya va en la caja del camión (39 a 41.5).
+  // 2) Ya en la canasta, la cámara se aleja: camión, canasta y flor se hacen chicos juntos, hasta
+  //    quedar exactamente como empieza la escena 3 (41.5 a 43).
+  // Se mide en pixeles de la pantalla, para que quede bien en celular y en compu.
+  const W = escenario.clientWidth, H = escenario.clientHeight;
+  const cabezaPx = 79.8 * camEsc * k;                                        // tamaño de la flor al terminar el zoom
+  const x0 = W / 2, y0 = H / 2 + (metaY - 450) * k;                          // ahí quedó su cabeza
+  const cae = st(SUELTA, SUELTA + 2.5), subeMesa = st(SUELTA + .6, SUELTA + 2.3);
+  const aleja = st(SUELTA + 2.5, 43);                                        // la cámara se aleja
+  const xL = W / 2, yL = H * .72;                                            // dónde cae la cabeza de la flor
+  const anchoCanasta = CANASTA_VS_FLOR * cabezaPx;
+  // Cómo se ve la canasta al empezar la escena 3 (su carga mide 128 x 96 en el dibujo, arriba-izquierda en 560, 528)
+  const mw = E.m1.clientWidth, mh = mw * 9 / 16, sobra3 = Math.max(0, (mw - W) / 2);
+  const izq3 = W / 2 - mw / 2 + limita(.05 * mw, -sobra3, sobra3), arriba3 = H / 2 - mh / 2;
+  const canasta3 = 128 * k;                                                  // ancho de la canasta en la escena 3
+  const xFin = izq3 + 624 * k, yFin = arriba3 + (528 + .2 * 96) * k + bajaLado(k);          // ahí queda la cabeza de la flor en la escena 3
+  const esc = Math.pow(canasta3 / anchoCanasta, aleja);                      // cuánto se aleja la cámara
+  const xPivote = xL + (xFin - xL) * aleja, yPivote = yL + (yFin - yL) * aleja;
+  // el camión con la canasta: el grupo mide lo que en la escena 3 y se agranda con scale
+  const camion3 = canasta3 * 5;                                              // el camión es 5 veces la canasta
+  const g = anchoCanasta * esc / canasta3;
+  const aX = .125 * camion3 + .5 * canasta3, aY = .206 * camion3 + .2 * .75 * canasta3;   // la flor cae en el punto (200, 60) de la canasta
+  const subida = (1 - subeMesa) * H * 1.2;                                    // camión y canasta suben desde abajo
+  E.camionCaida.style.width = camion3 + 'px';
+  tf(E.camionCaida, `translate(${xPivote - aX * g}px,${yPivote - aY * g + subida}px) scale(${g})`);
+  // el entorno va pegado al camión (misma posición y tamaño), así ya se ve mientras cae la flor
+  const verCaida = u >= SUELTA && u < 45.5;
+  for (const [cv, capa] of [[E.entornoCaidaFondo, 'fondo'], [E.entornoCaidaFrente, 'frente']]) {
+    cv.style.display = verCaida ? 'block' : 'none';
+    if (!verCaida) continue;
+    const {g: gc} = lienzo(cv), tx = xPivote - aX * g, ty = yPivote - aY * g + subida, uPx = .8 * k * g;
+    pintaEntorno(gc, 0, ([x, y]) => [tx + uPx * x, ty + uPx * y], uPx, 0, capa);
+  }
+  op(E.entornoCaidaFondo, st(SUELTA, SUELTA + 1.2)); op(E.entornoCaidaFrente, st(SUELTA, SUELTA + 1.2));
+  const anchoCanastaAhora = anchoCanasta * esc;
+  E.canasta.style.width = anchoCanastaAhora + 'px';
+  tf(E.canasta, `translate(${xPivote - .5 * anchoCanastaAhora}px,${yPivote - .15 * anchoCanastaAhora + subida}px)`);
+  // la flor
+  const fx = aleja > 0 ? xPivote : x0 + (xL - x0) * cae, fy = aleja > 0 ? yPivote : y0 + (yL - y0) * cae * cae;   // cae cada vez más rápido
+  const fd = cabezaPx * esc;
+  E.florCae.style.width = fd * 120 / 88 + 'px';
+  tf(E.florCae, `translate(${fx - fd * 60 / 88}px,${fy - fd * 48 / 88}px) rotate(${FLOR_INCLINA + FLOR_GIRA_CAE * cae}deg)`);   // gira mientras cae
+  op(E.caida, u >= SUELTA ? 1 : 0);
+  rosa(E.canasta, st(41.8, 43), 50, 20);                                             // la canasta se vuelve rosa
+  tinta(E.camionCaidaRosa, st(42.1, 43.4), 22.5, 41);                                       // y el camión también, en cuanto cae la flor
+  // Líneas de velocidad: aparecen arriba de la flor mientras cae y se alargan con la velocidad
+  if (!lineasCaida.length) LINEAS_CAIDA.forEach(([dx, largo]) => {
+    const l = document.createElement('div');
+    l.style.cssText = 'position:absolute;left:0;top:0;width:4px;border-radius:4px;background:linear-gradient(transparent,#a0b49c)';
+    E.lineasCaida.append(l); lineasCaida.push({l, dx, largo});
+  });
+  const fuerza = Math.sin(Math.PI * Math.min(1, cae * 1.1)) * (u >= SUELTA ? 1 : 0);   // más visibles a media caída
+  for (const {l, dx, largo} of lineasCaida) {
+    const alto = fd * largo * (.5 + 1.5 * cae);
+    l.style.width = Math.max(2, fd * .025) + 'px';
+    l.style.height = alto + 'px';
+    tf(l, `translate(${fx + dx * fd}px,${fy - fd * .7 - alto}px)`);
+    l.style.opacity = fuerza * .9;
+  }
+
+  // ---------------- ESCENA 3: EL CAMIÓN DE LADO (41 a 58) ----------------
+  op(E.e2, u < 59.5 ? st(43, 45.5) : 0);
+  rosa(E.camionLado, st(42.1, 43.4), 22.5, 41);                                          // el camión ya es rosa (se vuelve rosa al caer la flor)
+  // LA CÁMARA SUBE ALREDEDOR DEL CAMIÓN (51 a 58): en 51, ya quieto y rosa, el camión 2D se cambia por
+  // el CAMIÓN EN 3D (cámara ortográfica, se ve igual). La cámara sube 90° hasta verlo desde arriba
+  // mientras se aleja al tamaño de la escena 4. Ya arriba (58) entra la escena 4 en 2D.
+  const elevar = st(51, 58);
+  const escCam2 = 1 - (1 - CAM2_FIN_ESC) * elevar, subeCam2 = CAM2_FIN_SUBE * elevar + bajaLado(k) / k * (1 - elevar);   // de lado va más abajo; al subir se centra
+  tf(E.cam2, `translateY(${subeCam2 * k}px) scale(${escCam2})`);
+  const mover2 = encuadra(marcos[1], .45 + .05 * elevar);
+  const en3d = u >= 51 && u < 59.5;                                          // de 51 a 59.5 se ve el camión en 3D
+  op(E.caraLado, en3d ? 0 : 1);
+  E.camion3d.style.display = en3d ? 'block' : 'none';
+  if (en3d) dibujaCamion3D(90 * elevar, escCam2, subeCam2, mover2, k);
+  Object.assign(entorno, {ver2: u >= 42 && u < 59.5, grados: 90 * elevar, esc: escCam2, sube: subeCam2, mover2, k});
+  if (entorno.ver2) dibujaEntorno2();
+
+  // ---------------- ESCENA 4: VISTA DESDE ARRIBA (54 a 85) ----------------
+  // PAUSA 2 (58 a 66) con el camión en el centro.
+  op(E.e3, st(58, 59.5) * (u < AVE_CAMBIO ? 1 : 0));   // se queda entera mientras entra la escena 5 encima                                // aparece cuando el camión ya terminó de girar
+  tf(E.cam3, 'scale(1)');
+  const t66 = limita((u - 66) / 6, 0, 1), sale = t66 * t66, regresa = st(SOLO_CAMPO_HASTA + 3, 82);   // sale acelerando, mucho más rápido que el camino
+  const x = u < SOLO_CAMPO_HASTA + 2.5 ? sale * px(1150) : -(1 - regresa) * px(1250);           // sale por la derecha y regresa por la izquierda
+  tf(E.camionArriba, `translateX(${x}px)`);
+  // líneas de velocidad detrás del camión mientras arranca y se va (más largas mientras más rápido va)
+  if (!lineasCamion.length) LINEAS_CAMION.forEach(([dy, largo]) => {
+    const l = document.createElement('div');
+    l.style.cssText = 'position:absolute;left:0;top:0;border-radius:4px;background:linear-gradient(90deg,transparent,#6f866c)';
+    E.lineasCamion.append(l); lineasCamion.push({l, dy, largo});
+  });
+  const fuerzaCamion = u < 74 ? Math.min(1, t66 * 4) : 0, rapidez = 2 * t66;   // rapidez = cuánto acelera (de 0 a 2)
+  for (const {l, dy, largo} of lineasCamion) {
+    const L = 260 * largo * rapidez;
+    l.style.width = L * k + 'px'; l.style.height = Math.max(2, 5 * k) + 'px';
+    tf(l, `translate(${(661 - 14 - L) * k + x}px,${(414 + dy * 52) * k}px)`);   // la cola del camión está en x = 661, su centro en y = 414
+    l.style.opacity = fuerzaCamion * .85;
+  }
+  op(E.ciudad, 0);   // la ciudad ya no se desvanece: llega por el camino, cuadra por cuadra (ver ciudadEmpieza en el ENTORNO)                                                  // el campo se vuelve ciudad
+  tf(E.ciudadTira, `translateX(${-((.4685 * .8 * entorno.s) % 1600) * k}px)`);   // la ciudad avanza igual que el camino
+  const mover3 = encuadra(marcos[2], .5);
+  entorno.ver3 = u >= 57 && u < 85;
+  if (entorno.ver3) dibujaEntorno3(k, mover3);
+
+  // ---------------- ESCENA 5: EL CAMIÓN DE FRENTE (82 a 97) ----------------
+  op(E.e4, u >= AVE_CAMBIO && u < 97 ? 1 : 0);                                // cambia de golpe, detrás del ave
+  // ---------------- EL AVE (AVE_DESDE a AVE_HASTA): cruza de derecha a izquierda pegada a la cámara ----------------
+  const tAve = (u - AVE_DESDE) / (AVE_HASTA - AVE_DESDE);
+  E.ave.style.display = tAve > 0 && tAve < 1 ? 'block' : 'none';
+  if (tAve > 0 && tAve < 1) {
+    const S = Math.max(W / .6, H / .44) * 1.15;                                // su cuerpo tapa toda la pantalla justo a la mitad
+    E.ave.style.width = E.ave.style.height = S + 'px';
+    tf(E.ave, `translate(${W - tAve * (W + S)}px,${H / 2 - S / 2 + (tAve - .5) * H * .25}px)`);
+    const f = .35 + .65 * Math.abs(Math.cos(tAve * Math.PI * 3));             // aletea
+    E.alaArriba.setAttribute('transform', `translate(0 500) scale(1 ${f}) translate(0 -500)`);
+    E.alaAbajo.setAttribute('transform', `translate(0 500) scale(1 ${f}) translate(0 -500)`);
+  }
+  const acerca = st(84, 95.5);
+  // el camión crece hasta pasar encima, zigzagueando un poco en su carril y brincando en un tope
+  const escF = .22 * Math.pow(30, acerca), calma = 1 - st(91, 95.5);          // al final ya va derecho
+  const fase = acerca * Math.PI * 2 * 2.5, zig = Math.sin(fase) * calma;
+  const brinco = (t, a, b) => t > a && t < b ? Math.sin(Math.PI * (t - a) / (b - a)) : 0;
+  const salto = .2 * brinco(acerca, TOPE_EN, TOPE_EN + .06) + .07 * brinco(acerca, TOPE_EN + .06, TOPE_EN + .1);   // sube y un rebotito
+  tf(E.frente, `translate(-50%,-50%) translate(${px(.35 * 480 * escF * zig)}px,${px(-salto * 416 * escF)}px) rotate(${4 * Math.cos(fase) * calma}deg) scale(${escF})`);
+  tf(E.cam4, `scale(${1 + .25 * acerca})`);
+  op(E.negro, st(93, 97) - st(97.5, 101));                                   // pantalla negra
+  encuadra(marcos[3], .5);
+
+  // ---------------- ESCENA 5b: LA ENTREGA (de ENTREGA_DESDE, dura ENTREGA_LARGO) ----------------
+  const uReal = u, r5 = u - ENTREGA_DESDE, enEntrega = r5 >= 0 && r5 < ENTREGA_LARGO;
+  op(E.eEntrega, enEntrega ? 1 : 0);
+  if (enEntrega) {
+    const sr = (a, b) => st(ENTREGA_DESDE + a, ENTREGA_DESDE + b);            // tiempos dentro de la entrega
+    op(E.negro, 1 - sr(.2, 1.5));                                             // sale del negro
+    // la cámara sigue al camión mientras entra (de la izquierda, donde está el portón, a su lugar): las capas
+    // se mueven a distinta velocidad (parallax), las de atrás más despacio y la de enfrente más rápido
+    const camX = 700 * (1 - sr(1, 4.5));
+    tf(E.capaLejos, `translateX(${px(camX * .3)}px)`); tf(E.capaMedio, `translateX(${px(camX * .6)}px)`);
+    tf(E.capaPared, `translateX(${px(camX)}px)`); tf(E.capaFrente, `translateX(${px(camX * 1.5)}px)`);
+    const tx = -700 + 828 * sr(1, 4);                                          // el camión llega y se para junto a la puerta
+    tf(E.camionEntrega, `translate(${px(tx + camX)}px,${px(396)}px)`);
+    // el repartidor baja por la cabina, va por la canasta, la carga y se la lleva a la florista
+    const rx = r5 < 6.3 ? 640 - 340 * sr(4.8, 6.3) : r5 < 10.4 ? 300 + 690 * sr(7, 9.6) : 990 - 90 * sr(10.4, 11);
+    op(E.repartidor, sr(4.3, 4.8));
+    tf(E.repartidor, `translate(${px(rx + camX)}px,${px(484)}px)`);
+    rosa(E.repartidor, sr(6.3, 7.3), 45, 62);                                         // toca la canasta: se vuelve rosa
+    let bx = tx + 80, by = 528;                                                // la canasta en la caja del camión
+    if (r5 >= 6.3) { const a = sr(6.3, 7); bx = bx + (rx - 20 - bx) * a; by = 528 - 70 * a; }   // la sube por encima del barandal
+    if (r5 >= 7) { bx = rx - 20; by = 458 + 87 * sr(7, 7.6); }                 // la lleva en las manos
+    if (r5 >= 9.6) { const a = sr(9.6, 10.4); bx = 970 + 150 * a; by = 545 + 15 * a; }   // se la da a la florista
+    E.cargaEntrega.style.zIndex = r5 >= 6.6 ? 4 : 1;                           // ya arriba del barandal va por delante
+    rosa(E.receptora, sr(9.9, 10.9), 30, 63);                                         // la florista la toca: se vuelve rosa
+    // la florista se mete por la puerta con la canasta y se va a la derecha, detrás de los ladrillos
+    // (no se desvanece: la pared la tapa conforme camina; la orilla derecha de la puerta está en x = 1316)
+    const entra = sr(11, 12), camina = sr(12, 14);
+    const dxR = -20 * entra + 230 * camina, escR = 1 - .12 * entra;
+    E.receptora.style.transformOrigin = '50% 100%';
+    tf(E.receptora, `translate(${px(dxR + camX)}px,0) scale(${escR})`);
+    if (r5 >= 11) { bx = 1110 + dxR; by = 560 - 12 * entra; }
+    const tapa = (el, xmax, ancho) => { el.style.clipPath = r5 >= 11.5 ? `polygon(-60% -120%, ${n(xmax / ancho * 100)}% -120%, ${n(xmax / ancho * 100)}% 220%, -60% 220%)` : 'none'; };
+    tapa(E.receptora, 60 + (1316 - 1240 - dxR) / escR, 120);                // lo que ya pasó detrás de la pared no se ve
+    tapa(E.cargaEntrega, 1316 - bx, 128);
+    op(E.receptora, 1); op(E.cargaEntrega, 1);
+    tf(E.cargaEntrega, `translate(${px(bx + camX)}px,${px(by)}px)`);
+    tf(E.camEntrega, 'scale(1)');
+    // en cuanto la florista se mete, corte directo al taller: ella entra desde la izquierda con la canasta (escena 6)
+  }
+  // del taller en adelante todo va corrido (la entrega se metió en medio)
+  if (u >= ENTREGA_DESDE) u = enEntrega ? ENTREGA_DESDE - .001 : u - ENTREGA_LARGO;
+
+  // ---------------- ESCENA 6: EL TALLER (97 a 117) ----------------
+  // La florista ya llega rosa con la canasta y el taller ya está a todo color, con dos ayudantes armando ramos.
+  op(E.e5, u >= 97 || (enEntrega && r5 >= 14.3) ? 1 : 0);                 // ya que se metió detrás de la pared, corte al taller
+  const tLlega = limita((r5 - 14.3) / 5.2, 0, 1), llega = enEntrega ? tLlega * tLlega * (3 - 2 * tLlega) : 1;   // (con r5: durante la entrega u está detenido)   // la florista entra desde la izquierda
+  const vaHacia = st(126, 131);                                              // (escena 7) va hacia la pareja
+  const pone = st(97, 99.5);                                                 // y deja la canasta en la mesa
+  tf(E.paquete, `translate(${-px(560) * (1 - llega)}px,${-px(45) * (1 - pone)}px)`);   // la trae en las manos y la deja en la mesa
+  op(E.paquete, 1 - st(112, 116));
+  rosa(E.trabajadora, 1);                                                    // la florista ya es rosa (tocó la rosa en la entrega)
+  tf(E.cam5, `scale(${1 + 1.2 * st(103, 108) - 1.2 * st(109, 115)})`);       // CÁMARA: zoom a la rosa y luego se aleja
+  op(E.ramoFinal, st(112, 116));                                             // aparece el ramo armado
+  // PAUSA 3 (117 a 125)
+
+  // ---------------- ESCENA 7: LA PAREJA (125 a 141) ----------------
+  op(E.pareja, st(125, 126.5));                                              // entra por la puerta de la tienda, sin color
+  tf(E.pareja, `translateX(${(1 - st(125, 132)) * px(200)}px)`);
+  const entrega = st(132, 137);                                              // la florista va hacia ellos y les da el ramo
+  tf(E.trabajadora, `translateX(${px(730 * vaHacia - 560 * (1 - llega))}px)`);
+  tf(E.ramoFinal, `translate(${px(vaHacia * 600 + entrega * 90)}px,${px(entrega * 30)}px)`);
+  rosa(E.pareja, st(136, 141), 30, 62);                                      // con el ramo, su ropa se llena de color (como tinta en agua)
+  encuadra(marcos[4], .3 + .48 * st(122, 132));
+  // PAUSA 4 (141 a 150)
+
+  // ---------------- TEXTOS DE LAS PAUSAS ----------------
+  PAUSAS.forEach((x, i) => {
+    const ultima = i === PAUSAS.length - 1;
+    const fin = x.seVa || x.hasta;
+    op(cartasPausa[i], DESCANSOS_ACTIVOS ? 0 : st(x.desde, x.desde + 1.5) * (ultima ? 1 : 1 - st(fin - 1.5, fin)));
+  });
+}
+// ---------- DESCANSOS: la animación avanza sola de un descanso al siguiente ----------
+const paradas = DESCANSOS.map(d => {
+  let u = d.u, el = null;
+  if (u === 'campo') u = NUDOS_CAMARA[TITULAR_EN_CAPA][0] * escalaPasos + .4;   // cuando el titular del campo ya bajó
+  else if (u === 'camino') u = MANEJA_DESDE + 2.8;                               // cuando el titular del camino ya bajó
+  if (d.titulo) { el = document.createElement('h2'); el.className = 'titular'; el.textContent = d.titulo; el.style.opacity = 0; E.titular.after(el); }
+  if (el && d.centro) { el.style.top = '50%'; el.style.textShadow = 'none'; el.style.zIndex = 7; }   // centro: a media pantalla (sobre el ave)
+  return {u, el, segundos: d.segundos, parejo: d.parejo, centro: d.centro};
+}).sort((a, b) => a.u - b.u);
+const titulosTramo = TITULOS_TRAMO.map(t => { const el = document.createElement('h2'); el.className = 'titular'; el.textContent = t.texto; el.style.opacity = 0; E.titular.after(el); return {...t, el}; });
+const yDe = u => historia.getBoundingClientRect().top + scrollY + vhHasta(u) * escenario.clientHeight / 100;   // u -> scroll de la página
+let viaje = null, bloqueo = 0, tocaY = null;
+function pintaDescansos() {
+  if (!DESCANSOS_ACTIVOS) return;
+  const pant = escenario.clientHeight, uAhora = uDeY(scrollY);
+  for (const t of titulosTramo) {
+    const entra = limita((uAhora - t.desde) / 1.2, 0, 1), sale = limita((uAhora - (t.hasta - .6)) / .6, 0, 1);
+    t.el.style.opacity = entra * (1 - sale);
+    t.el.style.transform = `translate(-50%,${(-60 * (1 - entra) - 40 * sale).toFixed(1)}px)`;   // baja al entrar y sube al irse
+  }
+  for (const p of paradas) if (p.el) {
+    const d = (scrollY - yDe(p.u)) / pant;                                    // qué tan lejos estamos del descanso (en pantallas)
+    p.el.style.opacity = limita(1 - Math.abs(d) / (p.centro ? .05 : .3), 0, 1);   // el del ave solo mientras la tapa
+    p.el.style.transform = `translate(-50%,calc(${p.centro ? '-50%' : '0px'} + ${(-d * 160).toFixed(1)}px))`;   // baja al llegar y sube al irse
+  }
+}
+function viajar(dir) {
+  const y = scrollY, h0 = yDe(0), h1 = yDe(FIN_TOTAL);
+  if (dir > 0 && y < h0 - 2 && h0 - y < 1.5 * escenario.clientHeight) {     // bajando desde el texto de arriba: entra justo al inicio,
+    viaje = {de: y, a: h0, t0: performance.now(), dur: 700};                  // sin pasarse (antes la rueda se pasaba un poquito y daba un saltito)
+    requestAnimationFrame(pasoViaje); return true;
+  }
+  if (y < h0 - 2 || y > h1 + 2) return false;                                 // fuera de la historia: scroll normal
+  const ys = paradas.map(p => yDe(p.u));
+  const i = dir > 0 ? ys.findIndex(v => v > y + 3) : ys.map((v, j) => v < y - 3 ? j : -1).filter(j => j >= 0).pop() ?? -1;
+  if (i < 0) return false;                                                    // después del último o antes del primero: scroll normal
+  const meta = ys[i], tramo = paradas[dir > 0 ? i : i + 1];                   // el tramo es del descanso de arriba
+  const pantallas = Math.abs(meta - y) / escenario.clientHeight;
+  const seg = tramo && tramo.segundos ? tramo.segundos : Math.min(SEGUNDOS_MAX, SEGUNDOS_BASE + SEGUNDOS_POR_PANTALLA * pantallas);
+  viaje = {de: y, a: meta, t0: performance.now(), dur: 1000 * seg, parejo: tramo && tramo.parejo, uDe: uDeY(y), uA: paradas[i].u};
+  requestAnimationFrame(pasoViaje);
+  return true;
+}
+function medidaEntorno(u) {                                                  // scroll, contando doble donde el paisaje va al doble (la ciudad)
+  return vhHasta(u) + (CIUDAD_RAPIDEZ - 1) * (vhHasta(limita(u, SOLO_CAMPO_DESDE, MANEJA_ARRIBA_HASTA)) - vhHasta(SOLO_CAMPO_DESDE));
+}
+function uDeY(y) {                                                            // scroll de la página -> u (al revés de yDe)
+  const vhPx = escenario.clientHeight / 100; let r = Math.max(0, y - yDe(0));
+  for (const [a, b, vh] of TRAMOS) { const largo = (b - a) * vh * vhPx; if (r <= largo) return a + r / (vh * vhPx); r -= largo; }
+  return FIN_TOTAL;
+}
+function pasoViaje(t) {
+  if (!viaje) return;
+  const x = limita((t - viaje.t0) / viaje.dur, 0, 1);
+  if (viaje.parejo) {                                                         // parejo: la historia avanza a la misma velocidad todo el tramo
+    const e = x - .25 * Math.sin(2 * Math.PI * x) / (2 * Math.PI);            // apenas suaviza el arranque y el final
+    let u = viaje.uDe + (viaje.uA - viaje.uDe) * e;
+    if (viaje.parejo === 'entorno') {                                         // mismo paso de paisaje: se reparte según lo que avanza el entorno
+      const m0 = medidaEntorno(viaje.uDe), m1 = medidaEntorno(viaje.uA), meta = m0 + (m1 - m0) * e;
+      let lo = Math.min(viaje.uDe, viaje.uA), hi = Math.max(viaje.uDe, viaje.uA);
+      for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (medidaEntorno(mid) < meta) lo = mid; else hi = mid; }
+      u = (lo + hi) / 2;
+    }
+    scrollTo(0, x < 1 ? yDe(u) : viaje.a);
+  } else {
+    const e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;      // arranca y frena suave
+    scrollTo(0, viaje.de + (viaje.a - viaje.de) * e);
+  }
+  if (x < 1) requestAnimationFrame(pasoViaje); else viaje = null;
+}
+const enHistoria = () => DESCANSOS_ACTIVOS && $('#nosotros').classList.contains('activa');
+addEventListener('wheel', e => {
+  if (!enHistoria() || Math.abs(e.deltaY) < 1) return;
+  const ahora = performance.now();
+  if (viaje || ahora < bloqueo) { if (viaje || (scrollY >= yDe(0) - 2 && scrollY <= yDe(FIN_TOTAL) + 2)) { e.preventDefault(); bloqueo = ahora + 350; } return; }   // la inercia de la rueda no se salta descansos (ni empuja mientras entra desde el texto)
+  if (viajar(Math.sign(e.deltaY))) { e.preventDefault(); bloqueo = ahora + 350; }
+}, {passive: false});
+addEventListener('keydown', e => {
+  if (!enHistoria() || viaje) return;
+  const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
+  if (dir && viajar(dir)) e.preventDefault();
+});
+addEventListener('touchstart', e => { tocaY = e.touches[0].clientY; }, {passive: true});
+addEventListener('touchmove', e => { if (enHistoria() && scrollY >= yDe(0) - 2 && scrollY <= yDe(FIN_TOTAL) - 2) e.preventDefault(); }, {passive: false});
+addEventListener('touchend', e => {
+  if (!enHistoria() || tocaY === null || viaje) return;
+  const dy = tocaY - e.changedTouches[0].clientY; tocaY = null;
+  if (Math.abs(dy) > 30) viajar(Math.sign(dy));
+}, {passive: true});
+
+let pendiente = false;
+const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; actualizar(); pintaDescansos(); }); } };
+addEventListener('scroll', pedir, {passive: true});
+let esperaTiras;
+addEventListener('resize', () => { altoHistoria(); clearTimeout(esperaTiras); esperaTiras = setTimeout(pintarTiras, 300); pedir(); });
+
+// ---------- Pestañas (#inicio, #nosotros, #eventos, #contacto) ----------
+const RUTAS = ['inicio', 'nosotros', 'eventos', 'contacto'];
+function mostrar() {
+  const ruta = RUTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  RUTAS.forEach(r => $('#' + r).classList.toggle('activa', r === ruta));
+  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + ruta ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  moverCapsula();
+  scrollTo(0, 0);
+  if (ruta === 'nosotros') { altoHistoria(); pintarTiras(); }
+  actualizar();
+}
+// LA CÁPSULA de las pestañas: se desliza hasta la pestaña elegida (la primera vez aparece sin deslizarse)
+function moverCapsula() {
+  const nav = $('nav'), cap = $('.capsula'), a = $('nav a[aria-current=page]');
+  if (!nav || !cap || !a) return;
+  if (!nav.classList.contains('con-capsula')) { cap.style.transition = 'none'; nav.classList.add('con-capsula'); }
+  cap.style.width = a.offsetWidth + 'px'; cap.style.height = a.offsetHeight + 'px';
+  cap.style.transform = `translate(${a.offsetLeft}px,${a.offsetTop}px)`;
+  if (cap.style.transition === 'none') { cap.offsetWidth; cap.style.transition = ''; }
+}
+addEventListener('resize', moverCapsula);
+if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') document.fonts.ready.then(moverCapsula);   // cuando cargan las letras, las pestañas cambian de ancho
+addEventListener('hashchange', mostrar);
+mostrar();
+}
+</script>
+</body>
+</html>
