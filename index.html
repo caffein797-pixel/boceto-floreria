@@ -47,7 +47,7 @@
   --ink:var(--verde);--ink2:#747870;--borde:#C4C8BF;
   --rosa2:var(--vino);--rosabg:var(--suave);--salvia2:var(--verde)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body{overscroll-behavior-y:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em;color:var(--verde)}
 h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(28px,4.4vw,42px)}h3{font-size:21px}
 p{margin:0 0 1em}a{color:inherit}img{display:block;max-width:100%}
@@ -103,7 +103,7 @@ main>section{display:none}main>section.activa{display:block}
 /* ---------- NOSOTROS: el recorrido ---------- */
 .intro{background:var(--suave);padding:clamp(36px,6vw,64px) 0}
 .historia{position:relative}
-.escenario{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#fff;container-type:size}
+.escenario{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#fff;container-type:size;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .escena{position:absolute;inset:0;opacity:0;overflow:hidden}
 /* El "marco" es el lienzo de 16:9 donde van todas las capas. */
 .marco{position:absolute;left:50%;top:50%;width:max(100cqw,min(177.78cqh,190cqw));aspect-ratio:16/9;transform:translate(-50%,-50%)}
@@ -1885,6 +1885,12 @@ function pintaDescansos() {
     p.el.style.transform = `translate(-50%,calc(${p.centro ? '-50%' : '0px'} + ${(-d * 160).toFixed(1)}px))`;   // baja al llegar y sube al irse
   }
 }
+function hayViaje(dir) {                                                      // ¿un scroll en esa dirección lo maneja la historia?
+  const y = scrollY, h0 = yDe(0), h1 = yDe(FIN_TOTAL);
+  if (dir > 0 && y < h0 - 2 && h0 - y < 1.5 * escenario.clientHeight) return true;
+  if (y < h0 - 2 || y > h1 + 2) return false;
+  return paradas.some(p => dir > 0 ? yDe(p.u) > y + 3 : yDe(p.u) < y - 3);
+}
 function viajar(dir) {
   const y = scrollY, h0 = yDe(0), h1 = yDe(FIN_TOTAL);
   if (dir > 0 && y < h0 - 2 && h0 - y < 1.5 * escenario.clientHeight) {     // bajando desde el texto de arriba: entra justo al inicio,
@@ -1941,13 +1947,29 @@ addEventListener('keydown', e => {
   const dir = ['ArrowDown', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
   if (dir && viajar(dir)) e.preventDefault();
 });
-addEventListener('touchstart', e => { tocaY = e.touches[0].clientY; }, {passive: true});
-addEventListener('touchmove', e => { if (enHistoria() && scrollY >= yDe(0) - 2 && scrollY <= yDe(FIN_TOTAL) - 2) e.preventDefault(); }, {passive: false});
+// EN CELULAR (iPhone incluido): en cuanto el dedo empieza a moverse se decide de quién es el gesto. Si la
+// historia tiene a dónde ir en esa dirección, el gesto es suyo desde el primer movimiento: se cancela el scroll
+// del navegador (el iPhone solo deja cancelarlo al principio; si no, su inercia pelea con la animación) y al
+// soltar avanza al siguiente descanso. Si no (arriba del todo o al final), el scroll normal sigue funcionando.
+let gesto = null;                                                             // null = sin decidir, 'mio' o 'normal'
+addEventListener('touchstart', e => { tocaY = e.touches[0].clientY; gesto = null; }, {passive: true});
+addEventListener('touchmove', e => {
+  if (!enHistoria() || tocaY === null) return;
+  if (viaje) { if (e.cancelable) e.preventDefault(); return; }               // mientras avanza sola, el dedo no empuja
+  if (gesto === null) {
+    const dy = tocaY - e.touches[0].clientY;
+    if (Math.abs(dy) < 4) { if (e.cancelable && hayViaje(1) && hayViaje(-1)) e.preventDefault(); return; }
+    gesto = hayViaje(Math.sign(dy)) ? 'mio' : 'normal';
+  }
+  if (gesto === 'mio' && e.cancelable) e.preventDefault();
+}, {passive: false});
 addEventListener('touchend', e => {
-  if (!enHistoria() || tocaY === null || viaje) return;
-  const dy = tocaY - e.changedTouches[0].clientY; tocaY = null;
-  if (Math.abs(dy) > 30) viajar(Math.sign(dy));
+  if (!enHistoria() || tocaY === null) return;
+  const dy = tocaY - e.changedTouches[0].clientY, era = gesto; tocaY = null; gesto = null;
+  if (viaje || era !== 'mio') return;
+  if (Math.abs(dy) > 25) viajar(Math.sign(dy));
 }, {passive: true});
+addEventListener('touchcancel', () => { tocaY = null; gesto = null; }, {passive: true});
 
 let pendiente = false;
 const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; actualizar(); pintaDescansos(); }); } };
