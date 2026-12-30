@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boceto florería</title>
-<meta name="claude:search" content="Boceto navegable del sitio web de una florería. Tiene un carrusel de ramos, un catálogo para pedir por WhatsApp, una página de eventos, contacto con mapa y un recorrido animado con scroll que va del campo al taller y termina con una pareja recibiendo un ramo. Colores rosa y verde salvia con dibujos provisionales.">
+<meta name="claude:search" content="Boceto navegable del sitio web de una florería. Tiene un carrusel con una vuelta por color, un catálogo de 40 ramos con fotos reales que se filtra por color y por flor para pedir por WhatsApp, una página de eventos, contacto y un recorrido animado con scroll del campo al taller. Colores crema, verde bosque, vino y rosa claro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -80,8 +80,18 @@ main>section{display:none}main>section.activa{display:block}
 .pista::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:start;height:min(74vh,660px);position:relative}
 .slide img{width:100%;height:100%;object-fit:cover}
+/* cada vuelta del carrusel es un color: 3 fotos a la derecha, la tarjeta a la izquierda */
+.collage{position:absolute;top:50%;left:calc(clamp(16px,6vw,80px) + min(440px,36vw) + 28px);right:clamp(70px,7vw,110px);transform:translateY(-50%);max-width:900px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);align-items:center}
+.slide .collage img{height:auto;aspect-ratio:4/5;border-radius:6px;box-shadow:0 10px 30px #33453022}
+.slide .collage img:nth-child(2){transform:translateY(-6%)}
+@media(min-width:901px){.carrusel .hero{max-width:min(440px,36vw)}.carrusel .hero h1{font-size:clamp(30px,3.4vw,46px)}}
+.sobre{margin:0 0 .3em;font:600 15px "Nunito Sans",sans-serif;color:var(--vino)}
+@media(max-width:900px){.collage{top:clamp(16px,4vw,32px);left:16px;right:16px;width:auto;transform:none;grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px;margin:0 auto}.slide .collage img:nth-child(3){display:none}.slide .collage img:nth-child(2){transform:none}.carrusel .flecha{top:clamp(110px,24vw,170px)}}
 .hero{position:absolute;left:clamp(16px,6vw,80px);bottom:clamp(56px,10vh,90px);max-width:min(500px,calc(100% - 32px));background:#fff;color:var(--verde);border-radius:20px;padding:22px 24px;box-shadow:0 10px 40px #0001}
 .hero p{color:var(--ink2)}
+/* celular: fotos del mismo tamaño; la tarjeta se encima en el borde de abajo de las fotos (--fotos = dónde terminan),
+   su texto va más chico, y sin flechas (se cambia deslizando o con los puntos) */
+@media(max-width:600px){.carrusel{--fotos:calc(16px + (min(520px,100vw - 32px) - 10px) * .625)}.slide{height:calc(var(--fotos) + 215px)}.carrusel .collage{top:16px}.carrusel .hero{top:calc(var(--fotos) - 36px);bottom:auto;left:16px;right:16px;max-width:none}.carrusel .hero h1{font-size:24px;line-height:1.1;margin:0 0 .3em}.carrusel .hero p{font-size:14px}.carrusel .hero .sobre{font-size:12px}.carrusel .hero .btn{min-height:40px;padding:8px 16px;font-size:14px}.carrusel .flecha{display:none}}
 .flecha{position:absolute;top:45%;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--verde);font-size:24px;cursor:pointer;box-shadow:0 4px 16px #0002}
 .flecha.izq{left:12px}.flecha.der{right:12px}
 .puntos{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:8px}
@@ -99,6 +109,18 @@ main>section{display:none}main>section.activa{display:block}
 .prod p{color:var(--ink2);flex:1}
 .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .precio{font:600 22px Fraunces,serif;color:var(--rosa2)}
+.precio.sin{font:600 15px "Nunito Sans",sans-serif;color:var(--ink2)}
+/* filtros del mercadito: botones redondos, el elegido en verde */
+.filtros{margin:6px 0 clamp(18px,3vw,30px);display:grid;gap:10px}
+.filtros .fila{display:flex;align-items:center;gap:12px}
+.filtros .etq{font:600 17px Fraunces,serif;color:var(--vino);min-width:48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--borde);background:#fff;color:var(--verde);font:600 14px "Nunito Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.chip:disabled{opacity:.35;cursor:default}
+.filtros .nota{margin:2px 0 0}
+.vacio{grid-column:1/-1;text-align:center;color:var(--ink2);padding:30px 0}
+@media(max-width:600px){.filtros .fila{align-items:flex-start;flex-direction:column;gap:6px}.chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}.chip{flex:none;min-height:36px;font-size:13px;padding:5px 12px}.precio.sin{font-size:12px}}
 
 /* ---------- NOSOTROS: el recorrido ---------- */
 .intro{background:var(--suave);padding:clamp(36px,6vw,64px) 0}
@@ -146,6 +168,249 @@ main>section{display:none}main>section.activa{display:block}
 footer{border-top:1px solid var(--borde);padding:28px 0;color:var(--ink2);font-size:14px}
 footer .ancho{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between}
 @media(prefers-reduced-motion:reduce){.pista{scroll-behavior:auto}}
+
+/* =====================================================================
+   MICROINTERACCIONES (30 dic). Cada una lleva su nombre en inglés, como en el video.
+   Con "reducir movimiento" activado en el teléfono o la compu, casi todas se apagan (abajo).
+   ===================================================================== */
+/* DOHERTY THRESHOLD: todo lo que se toca responde al instante (se hunde un poco) */
+.btn,.chip,.flecha,.corazon,.buscar,.favs,.cerrar,.dNav{transition:transform .15s ease,background-color .2s,color .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.btn:active,.flecha:active,.corazon:active,.buscar-btn:active,.favs:active,.cerrar:active,.dNav:active{transform:scale(.95)}
+/* MAGNETIC BUTTON (solo con mouse): el botón se acerca un poco al cursor; se mueve con "translate" */
+.magnetico{transition:translate .25s cubic-bezier(.2,.8,.2,1),transform .15s ease,background-color .2s}
+/* FITTS'S LAW: los puntos del carrusel se tocan en un área de 32 px aunque se vean chiquitos */
+.puntos{gap:2px}
+.puntos button{width:32px;height:32px;border:0;background:none;display:grid;place-items:center}
+.puntos button::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#fff6;box-sizing:border-box;transition:transform .25s,background-color .25s}
+.puntos button[aria-current=true]{background:none}
+.puntos button[aria-current=true]::after{background:var(--rosa2);border-color:var(--rosa2);transform:scale(1.15)}
+/* VELOCITY TILT: las fotos del carrusel se ladean según qué tan rápido pasas de color */
+.slide .collage img{rotate:var(--ladeo,0deg);transition:rotate .1s linear}
+
+/* ---------- Mercadito: buscar y favoritos ---------- */
+.acciones{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+/* SEARCH EXPAND: la lupa crece hasta ser la barra de búsqueda */
+.buscar{position:relative;display:flex;align-items:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--borde);background:#fff;overflow:hidden;transition:width .32s cubic-bezier(.2,.8,.2,1),border-color .2s}
+.buscar.abierta{width:min(360px,calc(100vw - 32px - 86px));border-color:var(--verde)}
+.buscar input{flex:1;height:100%;border:0;background:none;padding:0 4px 0 16px;font:600 16px "Nunito Sans",sans-serif;color:var(--verde);outline:none;opacity:0;transition:opacity .2s}
+.buscar.abierta input{opacity:1}
+.buscar input:focus-visible{outline:none}.buscar:focus-within{box-shadow:0 0 0 2px var(--verde)}
+.buscar input::-webkit-search-cancel-button,.buscar input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.buscar input::placeholder{color:var(--ink2);font-weight:400}
+.buscar-btn{position:relative;flex:none;width:42px;height:42px;border:0;background:none;color:var(--verde);cursor:pointer;padding:0;border-radius:50%;transition:transform .15s}
+/* CROSSFADE ICONS WITH BLUR: un ícono se desvanece borroso mientras el otro aparece */
+.icono{position:absolute;inset:0;margin:auto;width:22px;height:22px;transition:opacity .22s,filter .22s,transform .22s}
+.icono.fuera{opacity:0;filter:blur(4px);transform:scale(.6) rotate(-45deg)}
+.favs{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--borde);background:#fff;color:var(--vino);font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
+.favs .ico2{position:relative;width:22px;height:22px}
+.favs[aria-pressed=true]{border-color:var(--vino);background:var(--vino);color:#fff}
+.favs:disabled{opacity:.45;cursor:default}
+@media(max-width:600px){.favs .txt{display:none}.buscar.abierta{width:calc(100vw - 32px - 86px)}}
+
+/* ---------- Filtros: TAP PILL GLIDE (la pastilla verde se desliza al que eliges) ---------- */
+.chips{position:relative}
+.chips .pastilla{position:absolute;left:0;top:0;border-radius:999px;background:var(--verde);pointer-events:none;transition:transform .38s cubic-bezier(.65,0,.35,1),width .38s cubic-bezier(.65,0,.35,1),height .2s}
+.chips.con-pastilla .chip{background:transparent;position:relative;z-index:1}
+.chips.con-pastilla .chip:not([aria-pressed=true]){background:#fff9}
+.chips.con-pastilla .chip[aria-pressed=true]{background:transparent;border-color:var(--verde);transition:color .2s .12s,border-color .2s}
+/* TOGGLE SQUASH: el botón se aplasta y rebota al tocarlo */
+@keyframes aplasta{0%{transform:scale(1)}30%{transform:scale(1.08,.88)}60%{transform:scale(.96,1.05)}100%{transform:scale(1)}}
+.squash{animation:aplasta .3s ease}
+/* PULSE TO CONFIRM: un anillo que sale del botón cuando algo quedó hecho */
+@keyframes pulso{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+.pulso::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--rosa);animation:pulso .45s ease-out forwards;pointer-events:none}
+.chip,.btn,.favs{position:relative}
+.chip.mas{padding-right:10px}
+.chip.mas svg{width:14px;height:14px;margin-left:4px;vertical-align:-2px;transition:transform .25s}
+.chip.mas[aria-expanded=true] svg{transform:rotate(180deg)}
+/* ORIGIN-AWARE MENU: el menú de "Más flores" crece desde el botón que lo abrió */
+.menu-flores{position:absolute;z-index:20;min-width:200px;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--borde);border-radius:18px;padding:8px;box-shadow:0 14px 40px #33453026;display:grid;gap:4px;opacity:0;transform:scale(.6);transition:opacity .18s,transform .24s cubic-bezier(.2,.9,.3,1.15)}
+.menu-flores.abierto{opacity:1;transform:none}
+.menu-flores button{min-height:44px;text-align:left;padding:8px 14px;border:0;border-radius:12px;background:none;color:var(--verde);font:600 15px "Nunito Sans",sans-serif;cursor:pointer}
+.menu-flores button:hover:not(:disabled),.menu-flores button:focus-visible{background:var(--suave)}
+.menu-flores button[aria-pressed=true]{background:var(--verde);color:#fff}
+.menu-flores button:disabled{opacity:.35;cursor:default}
+.filtros{position:relative}
+
+/* ---------- Tarjetas ---------- */
+/* SKELETON HANDOFF: mientras carga la foto se ve un hueco de papel que brilla; luego la foto entra encima */
+.foto{position:relative;aspect-ratio:4/5;background:linear-gradient(100deg,#efe7dc 30%,#f8f2ea 50%,#efe7dc 70%) 0 0/250% 100%;animation:brillo 1.3s linear infinite;cursor:zoom-in}
+.foto.lista{animation:none;background:var(--suave2)}
+@keyframes brillo{from{background-position:100% 0}to{background-position:-150% 0}}
+.foto img{position:absolute;inset:0;height:100%;opacity:0;filter:blur(10px);transition:opacity .35s,filter .45s}
+.foto.lista img{opacity:1;filter:none}
+h3 .ver{all:unset;cursor:pointer;color:inherit;font:inherit}h3 .ver:hover{text-decoration:underline;text-decoration-color:var(--rosa);text-underline-offset:4px}h3 .ver:focus-visible{outline:3px solid var(--salvia2);outline-offset:2px;border-radius:4px}
+/* REVEAL WITH MASKS: cada tarjeta se destapa de abajo hacia arriba al llegar a la pantalla */
+.prod.revela{clip-path:inset(100% 0 0 0 round 20px)}
+.prod.revela.visto{clip-path:inset(0 0 0 0 round 20px);transition:clip-path .5s cubic-bezier(.2,.8,.2,1)}
+/* LIQUID HEART: el corazón de favoritos se llena como si fuera líquido */
+.corazon{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:#FFF8F0e8;color:var(--vino);cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 2px 10px #33453022}
+.corazon svg{width:24px;height:24px;overflow:visible}
+.corazon .nivel{transform:translateY(24px);transition:transform .6s cubic-bezier(.3,.7,.3,1)}
+.corazon[aria-pressed=true] .nivel{transform:translateY(0)}
+.corazon .ola{fill:var(--vino)}
+.corazon.llenando .ola{animation:ola .9s linear infinite}
+@keyframes ola{from{transform:translateX(0)}to{transform:translateX(24px)}}
+@keyframes pop{0%{scale:1}35%{scale:1.22}70%{scale:.94}100%{scale:1}}
+.corazon.pop svg{animation:pop .45s ease}
+/* BUTTON TO PROGRESS: "Pedir por WhatsApp" se vuelve una barrita que se llena y luego dice Listo */
+.btn.enviando{justify-content:center;overflow:hidden;pointer-events:none}
+.btn.enviando::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:#ffffff38;animation:llena .7s cubic-bezier(.4,0,.2,1) forwards}
+.btn.claro.enviando::before{background:#33453022}
+@keyframes llena{to{width:100%}}
+.btn .listo{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.prod .pie{padding:0}.prod .foto{padding:0;display:block;flex:none}   /* la foto y el pie no llevan el relleno de la tarjeta */
+@media(max-width:600px){.prod>div:not(.foto){padding:12px 12px 14px}.prod .pie .btn{width:100%;justify-content:center;min-height:44px;padding:8px 10px}.chip{min-height:44px}}   /* FITTS: en celular el botón ocupa todo el ancho y los filtros miden 44 px */
+
+/* ---------- EXPAND THE SAME ELEMENT + STAGE THE FOCUS: el ramo se abre en grande desde su tarjeta ---------- */
+.detalle{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:clamp(0px,3vw,32px)}
+.detalle[hidden]{display:none}
+.velo{position:absolute;inset:0;background:#FFF8F0b3;-webkit-backdrop-filter:blur(6px) saturate(.8);backdrop-filter:blur(6px) saturate(.8);opacity:0;transition:opacity .3s}
+.detalle.abierto .velo{opacity:1}
+.panel{position:relative;width:min(960px,100%);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);padding:clamp(16px,2.4vw,28px);overflow:auto}
+.panel-fondo{position:absolute;inset:0;background:var(--bg);border-radius:26px;box-shadow:0 24px 70px #3345302e;opacity:0;transform:scale(.97);transition:opacity .25s,transform .3s}
+.detalle.abierto .panel-fondo{opacity:1;transform:none}
+.dFoto{position:relative;align-self:start;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dFoto img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;transform-origin:0 0;will-change:transform;cursor:grab}
+.dTexto{position:relative;align-self:center;padding:8px 4px 8px 0}
+.dTexto>*{clip-path:inset(0 0 100% 0);transform:translateY(12px);transition:clip-path .4s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.2,.8,.2,1)}
+.detalle.abierto .dTexto>*{clip-path:inset(-14px);transform:none}
+.dTexto>*:nth-child(2){transition-delay:.05s}.dTexto>*:nth-child(3){transition-delay:.1s}.dTexto>*:nth-child(4){transition-delay:.15s}.dTexto>*:nth-child(5){transition-delay:.2s}.dTexto>*:nth-child(6){transition-delay:.25s}
+.dFlores{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1.1em}
+.dFlores span{padding:4px 12px;border-radius:999px;background:var(--suave);font-size:14px;font-weight:600}
+.dTexto .pie{gap:14px}
+.cerrar{position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--borde);background:#fff;color:var(--verde);font-size:26px;line-height:1;cursor:pointer;opacity:0;transition:opacity .25s .1s,transform .15s}
+.detalle.abierto .cerrar{opacity:1}
+.dNav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:0;background:#FFF8F0e8;color:var(--verde);font-size:24px;cursor:pointer;box-shadow:0 4px 14px #0002;opacity:0;transition:opacity .25s .3s,transform .15s}
+.dFoto .corazon{opacity:0;transition:opacity .2s .3s,transform .15s}.detalle.abierto .dFoto .corazon{opacity:1}
+.panel.volando{overflow:visible}
+.detalle:not(.abierto) .dTexto>*,.detalle:not(.abierto) .cerrar,.detalle:not(.abierto) .dNav,.detalle:not(.abierto) .dFoto .corazon{transition-duration:.12s;transition-delay:0s}
+.panel:focus{outline:none}
+.detalle.abierto .dNav:not(:disabled){opacity:1}
+.dNav:disabled{pointer-events:none}
+.dNav.izq{left:10px}.dNav.der{right:10px}
+.dPista{margin:.6em 0 0}
+@media(max-width:700px){
+  .detalle{padding:0;place-items:stretch}
+  .panel{grid-template-columns:minmax(0,1fr);height:100%;max-height:none;gap:16px;padding:12px 12px 28px}
+  .panel-fondo{border-radius:0}
+  .dFoto{max-width:min(100%,58svh);justify-self:center;width:100%}
+  .dTexto{padding:0 6px}
+  .dTexto .pie .btn{width:100%;justify-content:center}
+  .cerrar{position:fixed;top:18px;right:18px}
+}
+html.sin-scroll{overflow:hidden}
+.prod .foto.escondida img{visibility:hidden}
+
+/* REDUCIR MOVIMIENTO: sin brillos, sin rebotes, sin deslizar; los cambios son directos */
+@media(prefers-reduced-motion:reduce){
+  .foto{animation:none}.foto img{filter:none;transition:opacity .2s}
+  .prod.revela{clip-path:none}
+  .squash,.pulso::after,.corazon.pop svg,.corazon.llenando .ola,.btn.enviando::before{animation:none}
+  .chips .pastilla,.buscar,.menu-flores,.icono,.corazon .nivel,.slide .collage img,.magnetico{transition:none}
+  .icono.fuera{transform:none;filter:none}
+  .dTexto>*{clip-path:none;transform:none;transition:none}
+  .panel-fondo{transform:none}
+}
+
+/* =====================================================================
+   LIQUID GLASS (30 dic): vidrio translúcido solo en lo que flota sobre las fotos.
+   Lo de atrás se ve difuminado y el borde tiene un brillo. El resto sigue en papel crema.
+   Para quitarlo todo, borra este bloque (hasta "FIN LIQUID GLASS").
+   ===================================================================== */
+:root{
+  --vidrio-blur:blur(16px) saturate(1.7);
+  --vidrio-brillo:inset 0 1px 0 #ffffffd9,inset 0 -1px 0 #ffffff40,inset 0 0 0 1px #ffffff59;
+  --vidrio-sombra:0 8px 24px #33453024;
+}
+/* la barra de arriba: verde bosque translúcido; lo que pasa por debajo se ve borroso */
+header{background:linear-gradient(180deg,#334530eb,#334530d1);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:inset 0 -1px 0 #ffffff33,0 6px 20px #33453026}
+.capsula{background:linear-gradient(180deg,#FDAAB9f2,#FDAAB9c7);box-shadow:inset 0 1px 0 #ffffffb3,inset 0 -1px 0 #ffffff40,0 2px 8px #0000001f}
+/* filtros y búsqueda: un panel de vidrio (en compu se queda arriba al bajar y los ramos pasan por detrás) */
+.barra-filtros{position:relative;z-index:10;margin:4px 0 clamp(18px,3vw,30px);padding:12px 14px 6px;border-radius:24px;background:linear-gradient(135deg,#ffffffa6,#ffffff59);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);box-shadow:var(--vidrio-brillo),var(--vidrio-sombra)}
+.barra-filtros .acciones{margin:0 0 10px}
+.barra-filtros .filtros{margin:0}
+@media(min-width:901px){.barra-filtros{position:sticky;top:76px}}
+@media(max-width:600px){.barra-filtros{padding:10px 10px 4px;border-radius:20px}}
+/* las pastillas: vidrio claro; la elegida, vidrio verde */
+.chip,.chips.con-pastilla .chip:not([aria-pressed=true]){background:linear-gradient(180deg,#ffffffcc,#ffffff80);border-color:#ffffffb3;box-shadow:inset 0 1px 0 #fff,0 1px 4px #3345301a}
+.chips.con-pastilla .chip[aria-pressed=true]{background:transparent;box-shadow:none;border-color:transparent}
+.chip[aria-pressed=true]{border-color:transparent}
+.chips .pastilla{background:linear-gradient(180deg,#4A5D46f2,#334530e6);box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #0000001f,0 3px 10px #3345303d}
+.buscar,.favs{background:linear-gradient(180deg,#ffffffd9,#ffffff8c);border-color:#ffffffb3;box-shadow:inset 0 1px 0 #fff,0 1px 4px #3345301a}
+.favs[aria-pressed=true]{background:linear-gradient(180deg,#9d5a68f2,#8C4A58e6);border-color:transparent;box-shadow:inset 0 1px 0 #ffffff66,0 3px 10px #8C4A5840}
+.menu-flores{background:linear-gradient(135deg,#ffffffd9,#ffffffa6);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);border-color:#ffffffb3;box-shadow:var(--vidrio-brillo),0 14px 40px #33453033}
+/* botones que flotan sobre las fotos: corazones, flechas del carrusel y del ramo en grande, cerrar */
+.corazon,.flecha,.dNav,.cerrar{background:linear-gradient(180deg,#ffffffa6,#ffffff4d);-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);border:0;box-shadow:var(--vidrio-brillo),0 4px 14px #33453033}
+.flecha,.dNav{color:var(--verde)}
+/* la tarjeta del carrusel ("Ramos hechos a mano..."): vidrio claro encima de las fotos, el texto igual que antes */
+.carrusel .hero{background:linear-gradient(135deg,#ffffffc2,#ffffff85);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);box-shadow:var(--vidrio-brillo),0 12px 36px #3345302e}
+/* ---------- VIDRIO EN TODO ----------
+   Detrás de la página hay manchas suaves de la paleta, para que el vidrio deje ver algo. */
+body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
+  background:radial-gradient(32% 28% at 12% 18%,#FDAAB966,transparent 70%),radial-gradient(30% 26% at 88% 30%,#4A5D4638,transparent 70%),
+  radial-gradient(38% 32% at 72% 88%,#8C4A582e,transparent 70%),radial-gradient(34% 30% at 22% 78%,#C9D3C1aa,transparent 70%),
+  radial-gradient(26% 22% at 50% 50%,#FDAAB933,transparent 70%)}
+.aviso{background:#ffffff59;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 -1px 0 #ffffff80}
+.intro{background:linear-gradient(135deg,#ffffff8c,#ffffff40);box-shadow:inset 0 1px 0 #ffffffcc,inset 0 -1px 0 #ffffff66}
+/* tarjetas: ramos, eventos, datos de contacto */
+.prod,.evento,.dato{background:linear-gradient(160deg,#ffffffbf,#ffffff6b);box-shadow:inset 0 1px 0 #ffffffe6,inset 0 0 0 1px #ffffff80,0 10px 30px #3345301a}
+.prod .foto.lista{background:transparent}
+.mapa{border-color:#ffffffb3;box-shadow:inset 0 0 0 1px #ffffff80,0 10px 30px #3345301a}
+/* botones: vino y rosa con brillo de vidrio (la letra sigue igual de clara) */
+.btn{background:linear-gradient(180deg,#a06473,#8C4A58 55%,#7d3f4d);box-shadow:inset 0 1px 0 #ffffff59,inset 0 -1px 0 #00000026,0 4px 14px #8C4A5838}
+.btn.claro{background:linear-gradient(180deg,#ffc6d0,#FDAAB9 60%,#f59bab);box-shadow:inset 0 1px 0 #ffffffb3,inset 0 -1px 0 #8C4A5826,0 4px 14px #FDAAB966}
+.dFlores span{background:linear-gradient(180deg,#ffffffcc,#ffffff80);box-shadow:inset 0 1px 0 #fff,0 1px 4px #3345301a}
+/* el ramo en grande: el panel también es de vidrio */
+.panel-fondo{background:linear-gradient(150deg,#FFF8F0e6,#FFF8F0b3);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--vidrio-brillo),0 24px 70px #3345302e}
+/* Nosotros: solo el botón de capas y las tarjetas de pausa (la animación no cambia) */
+.herr button,.pausa,.pista-scroll{background:linear-gradient(180deg,#ffffffcc,#ffffff80);-webkit-backdrop-filter:var(--vidrio-blur);backdrop-filter:var(--vidrio-blur);border-color:#ffffffb3;box-shadow:var(--vidrio-brillo),0 6px 18px #3345301f}
+footer{background:#ffffff4d;border-top-color:#ffffffb3}
+/* ---------- COMO EL LIQUID GLASS DE iPHONE ----------
+   vidrio muy claro, brillo arriba a la izquierda, borde de luz fino, esquinas más redondas
+   y los botones crecen un poquito con rebote al tocarlos (como en iOS). */
+:root{--vidrio-blur:blur(22px) saturate(2);--vidrio-brillo:inset 0 1.5px 0 #ffffffe6,inset 0 -1px 0 #ffffff4d,inset 0 0 0 1px #ffffff73,inset 1px 0 0 #ffffff40}
+.prod,.evento,.dato{border-radius:28px;background:linear-gradient(155deg,#ffffffc7 0%,#ffffff7a 45%,#ffffff59 100%);box-shadow:var(--vidrio-brillo),0 12px 32px #3345301c}
+.prod.revela{clip-path:inset(100% 0 0 0 round 28px)}.prod.revela.visto{clip-path:inset(0 0 0 0 round 28px)}
+.carrusel .hero{border-radius:28px;background:linear-gradient(155deg,#ffffffc7 0%,#ffffff8c 50%,#ffffff6b 100%);-webkit-backdrop-filter:blur(22px) saturate(2);backdrop-filter:blur(22px) saturate(2)}
+.barra-filtros{border-radius:28px;background:linear-gradient(155deg,#ffffffb3 0%,#ffffff66 55%,#ffffff4d 100%)}
+.panel-fondo{border-radius:34px}
+.mapa{border-radius:28px}
+.intro{background:linear-gradient(155deg,#ffffff99,#ffffff38)}
+.btn,.chip,.flecha,.corazon,.buscar-btn,.favs,.cerrar,.dNav,.herr button{transition:transform .35s cubic-bezier(.3,1.7,.5,1),filter .2s,background-color .2s,color .2s,border-color .2s,translate .25s cubic-bezier(.2,.8,.2,1)}
+.btn:active,.flecha:active,.corazon:active,.buscar-btn:active,.favs:active,.cerrar:active,.dNav:active,.herr button:active{transform:scale(1.07);filter:brightness(1.08) saturate(1.1);transition-duration:.12s}
+.chip:active{filter:brightness(1.05)}
+/* el fondo detrás del vidrio: manchas de la paleta un poco más vivas */
+body::before{background:radial-gradient(34% 30% at 10% 16%,#FDAAB980,transparent 70%),radial-gradient(30% 28% at 90% 28%,#4A5D4645,transparent 70%),
+  radial-gradient(40% 34% at 74% 90%,#8C4A5838,transparent 70%),radial-gradient(34% 30% at 20% 80%,#C9D3C1cc,transparent 70%),
+  radial-gradient(28% 24% at 52% 52%,#FDAAB94d,transparent 70%)}
+@media(prefers-reduced-motion:reduce){.btn:active,.flecha:active,.corazon:active,.buscar-btn:active,.favs:active,.cerrar:active,.dNav:active,.herr button:active{transform:none}}
+@media(max-width:600px){#listaEventos{grid-template-columns:minmax(0,1fr)}}   /* en celular los eventos van de uno en uno para que el botón quepa */
+/* ---------- VIDRIO MÁS TRANSPARENTE (30 dic) ----------
+   Para regresar al vidrio de antes, borra este bloque. */
+header{background:linear-gradient(180deg,#334530d4,#334530b8)}
+.aviso{background:#ffffff3d}
+.intro{background:linear-gradient(155deg,#ffffff6b,#ffffff1f)}
+.prod,.evento,.dato{background:linear-gradient(155deg,#ffffff9e 0%,#ffffff52 45%,#ffffff33 100%)}
+.carrusel .hero{background:linear-gradient(155deg,#ffffff9e 0%,#ffffff5c 50%,#ffffff40 100%)}
+.barra-filtros{background:linear-gradient(155deg,#ffffff85 0%,#ffffff3d 55%,#ffffff29 100%)}
+.chip,.chips.con-pastilla .chip:not([aria-pressed=true]){background:linear-gradient(180deg,#ffffffa6,#ffffff57)}
+.buscar,.favs{background:linear-gradient(180deg,#ffffffb3,#ffffff61)}
+.menu-flores{background:linear-gradient(135deg,#ffffffb8,#ffffff7a)}
+.corazon,.flecha,.dNav,.cerrar{background:linear-gradient(180deg,#ffffff7a,#ffffff2e)}
+.panel-fondo{background:linear-gradient(150deg,#FFF8F0b8,#FFF8F07a)}
+.dFlores span{background:linear-gradient(180deg,#ffffffa6,#ffffff57)}
+.herr button,.pausa,.pista-scroll{background:linear-gradient(180deg,#ffffffa6,#ffffff57)}
+footer{background:#ffffff33}
+/* si el navegador no hace vidrio, todo queda casi opaco para que se lea bien */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  header{background:var(--verde)}
+  .barra-filtros,.menu-flores{background:#fffffff2}
+  .corazon,.flecha,.dNav,.cerrar{background:#FFF8F0f2}
+  .carrusel .hero{background:#fffffff2}
+  .panel-fondo,.herr button,.pausa,.pista-scroll{background:#FFF8F0f7}.aviso{background:var(--suave)}
+}
+/* FIN LIQUID GLASS */
 </style>
 </head>
 <body>
@@ -174,12 +439,13 @@ footer .ancho{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-be
   <div class="carrusel">
     <div class="pista" id="pista" tabindex="0" aria-label="Fotos de ramos"></div>
     <div class="hero">
+      <p class="sobre" id="heroColor" aria-live="polite"></p>
       <h1>Ramos hechos a mano, del campo a tu puerta</h1>
       <p>Elige tu ramo y pídelo por WhatsApp.</p>
-      <button class="btn" id="verMercadito" type="button">Ver el mercadito</button>
+      <button class="btn magnetico" id="verMercadito" type="button">Ver el mercadito</button>
     </div>
-    <button class="flecha izq" id="ant" type="button" aria-label="Foto anterior">‹</button>
-    <button class="flecha der" id="sig" type="button" aria-label="Foto siguiente">›</button>
+    <button class="flecha izq" id="ant" type="button" aria-label="Color anterior">‹</button>
+    <button class="flecha der" id="sig" type="button" aria-label="Color siguiente">›</button>
     <div class="puntos" id="puntos"></div>
   </div>
 
@@ -187,7 +453,20 @@ footer .ancho{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-be
   <div class="bloque" id="mercadito">
     <div class="ancho">
       <h2>El mercadito</h2>
-      <p class="nota">Toca "Pedir por WhatsApp" y se abre el chat con el nombre del ramo ya escrito.</p>
+      <p class="nota">Toca "Pedir por WhatsApp" y se abre el chat con el nombre del ramo ya escrito. Toca la foto para verlo en grande.</p>
+      <!-- BUSCAR (la lupa se vuelve barra) y FAVORITOS (los corazones de las tarjetas) -->
+      <div class="barra-filtros">   <!-- vidrio: en compu se queda pegada abajo de la barra de arriba -->
+      <div class="acciones">
+        <div class="buscar" id="buscar"><button type="button" class="buscar-btn" id="btnBuscar" aria-label="Buscar un ramo"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="icono fuera" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><input id="campoBuscar" type="search" tabindex="-1" placeholder="Busca un ramo, flor o color" aria-label="Buscar un ramo" enterkeyhint="search"></div>
+        <button type="button" class="favs" id="verFavoritos" aria-pressed="false" disabled><span class="ico2"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.6 4.4 7.1-1.7 4.8-9.2 9.4-9.2 9.4z" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="icono fuera" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.6 4.4 7.1-1.7 4.8-9.2 9.4-9.2 9.4z" fill="currentColor"/></svg></span><span class="txt">Favoritos</span><span class="num">0</span></button>
+      </div>
+      <!-- FILTROS: se combinan (por ejemplo Rosa + Gerberas). Los botones salen de FILTRO_COLORES y FILTRO_FLORES. -->
+      <div class="filtros" id="filtros">
+        <div class="fila"><span class="etq">Color</span><div class="chips" id="chipsColor"></div></div>
+        <div class="fila"><span class="etq">Flor</span><div class="chips" id="chipsFlor"></div></div>
+        <p class="nota" id="cuantos" aria-live="polite"></p>
+      </div>
+      </div>
       <div class="rejilla" id="productos"></div>
     </div>
   </div>
@@ -510,7 +789,7 @@ footer .ancho{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-be
   <div class="bloque">
     <div class="ancho contacto">
       <div class="datos">
-        <div class="dato"><b>WhatsApp</b><span id="numeroTexto"></span><br><br><a class="btn" id="waContacto" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
+        <div class="dato"><b>WhatsApp</b><span id="numeroTexto"></span><br><br><a class="btn magnetico" id="waContacto" target="_blank" rel="noopener">Escribir por WhatsApp</a></div>
         <div class="dato"><b>Dirección</b>Calle de ejemplo 123, Colonia de ejemplo, Ciudad de México</div>
         <div class="dato"><b>Horario</b>Lunes a sábado de 9:00 a 19:00<br>Domingo de 10:00 a 15:00</div>
       </div>
@@ -521,6 +800,26 @@ footer .ancho{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-be
   </div>
 </section>
 </main>
+
+<!-- EL RAMO EN GRANDE: se abre al tocar la foto de una tarjeta del mercadito -->
+<div class="detalle" id="detalle" role="dialog" aria-modal="true" aria-labelledby="dTitulo" hidden>
+  <div class="velo"></div>
+  <div class="panel" tabindex="-1">
+    <div class="panel-fondo"></div>
+    <div class="dFoto" id="dFoto"><img id="dImg" alt="" draggable="false">
+      <button type="button" class="dNav izq" id="dAnt" aria-label="Ramo anterior">‹</button>
+      <button type="button" class="dNav der" id="dSig" aria-label="Ramo siguiente">›</button></div>
+    <div class="dTexto">
+      <p class="sobre" id="dColor"></p>
+      <h2 id="dTitulo"></h2>
+      <p id="dDesc" style="color:var(--ink2)"></p>
+      <div class="dFlores" id="dFlores"></div>
+      <div class="pie" id="dPie"></div>
+      <p class="nota dPista" id="dPista"></p>
+    </div>
+    <button type="button" class="cerrar" id="dCerrar" aria-label="Cerrar">×</button>
+  </div>
+</div>
 
 <footer><div class="ancho"><span>Florería · boceto</span><span>WhatsApp de ejemplo, cámbialo en CONFIGURACIÓN</span></div></footer>
 
@@ -652,24 +951,66 @@ const SEGUNDOS_BASE = 1.2, SEGUNDOS_POR_PANTALLA = .5, SEGUNDOS_MAX = 4;
 const VH_POR_PASO = 35;          // cuánto mide un "scroll" del campo (en % del alto de pantalla)
 const CAMARA_CAMPO_FIN = 6.2;    // dónde se detiene la cámara (la rosa está en 7)
 
-// Fotos del carrusel de Inicio (cambian solas cada 4.5 segundos).
+// Carrusel de Inicio: una vuelta por color (cambia sola cada 4.5 segundos).
+// color = el mismo valor que usa el filtro Color del mercadito; fondo = tono de la franja;
+// boton = texto del botón de la tarjeta; fotos = 3 fotos de img/ (en celular se ven las 2 primeras).
 const FOTOS_CARRUSEL = [
-  {foto: '', colores: ['#FDAAB9', '#ffffff', '#8C4A58']},
-  {foto: '', colores: ['#ffffff', '#FED3DB', '#9fb39b']},
-  {foto: '', colores: ['#8C4A58', '#FDAAB9', '#f9d7e1']},
-  {foto: '', colores: ['#f2c94c', '#ffffff', '#FDAAB9']}
+  {color: 'rosa',     titulo: 'Rosa y pastel',boton: 'Ver ramos rosa y pastel',  fondo: '#FBE3E8', fotos: ['img/20-ramo-rosas-inglesas-durazno.jpg', 'img/31-ramo-peonias-papel-rosa-fuerte.jpg', 'img/34-ramo-gerberas-durazno-papel-rosa.jpg']},
+  {color: 'amarillo', titulo: 'Amarillo',     boton: 'Ver ramos amarillos',  fondo: '#F8EDCB', fotos: ['img/14-ramo-girasoles-papel-lila.jpg', 'img/17-ramo-girasoles-y-lilis.jpg', 'img/08-ramo-girasoles-papel-durazno.jpg']},
+  {color: 'rojo',     titulo: 'Rojo',         boton: 'Ver ramos rojos',  fondo: '#F1D9DC', fotos: ['img/38-ramo-rosas-rojas-papel-negro.jpg', 'img/40-florero-rosas-rojas-y-lilis.jpg', 'img/03-corazon-rosas-rojas-y-blancas.jpg']},
+  {color: 'colorido', titulo: 'Colorido',     boton: 'Ver ramos coloridos',  fondo: '#E3E8DC', fotos: ['img/36-ramo-exotico-ave-del-paraiso.jpg', 'img/04-ramo-otonal-calabacitas-con-QR.jpg', 'img/21-ramo-coral-y-rojo-en-coche.jpg']}
 ];
 const SEGUNDOS_CARRUSEL = 4.5;
 
-// Ramos del mercadito (precios de ejemplo).
+// Ramos del mercadito. Cada ramo lleva: nombre, precio (null = aún sin precio), desc, foto,
+// color (para el filtro Color) y flores (para el filtro Flor; puede llevar varias).
+// La lista completa con el archivo original de cada foto está en fotos-floreria/catalogo.csv.
 const PRODUCTOS = [
-  {nombre: 'Rosa salvia', precio: 650, desc: 'Rosas rosas con eucalipto y follaje verde salvia.', foto: '', colores: ['#FDAAB9', '#ffffff', '#8C4A58']},
-  {nombre: 'Campo abierto', precio: 520, desc: 'Flores silvestres blancas, como recién cortadas.', foto: '', colores: ['#ffffff', '#e6ede3', '#FED3DB']},
-  {nombre: 'Dulce rosa', precio: 780, desc: 'Peonías y rosas en tonos rosa pastel.', foto: '', colores: ['#FED3DB', '#FDAAB9', '#fbe6ed']},
-  {nombre: 'Girasol y menta', precio: 480, desc: 'Girasoles con hojas verdes para alegrar el día.', foto: '', colores: ['#f2c94c', '#f7dc7e', '#ffffff']},
-  {nombre: 'Lavanda', precio: 560, desc: 'Lavanda y flores moradas con un toque blanco.', foto: '', colores: ['#8b6fc6', '#b9a6e3', '#ffffff']},
-  {nombre: 'Gran celebración', precio: 1200, desc: 'Un ramo grande con flores de temporada.', foto: '', colores: ['#8C4A58', '#f2c94c', '#8b6fc6', '#ffffff']}
+  {nombre: 'Caja rosa pastel', precio: null, desc: 'Caja rosa con rosas, lilis y flores blancas en tonos pastel.', foto: 'img/01-caja-rosa-flores-pastel.jpg', color: 'rosa', flores: ['rosas', 'lilis'], tipo: 'arreglo especial'},
+  {nombre: 'Rosas palo de rosa', precio: null, desc: 'Rosas rosas y blancas con eucalipto en papel rosa.', foto: 'img/02-ramo-rosas-palo-de-rosa-papel-rosa.jpg', color: 'rosa', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Corazón rojo y blanco', precio: null, desc: 'Corazón de rosas rojas y blancas con gerberas.', foto: 'img/03-corazon-rosas-rojas-y-blancas.jpg', color: 'rojo', flores: ['rosas', 'gerberas'], tipo: 'arreglo especial'},
+  {nombre: 'Otoño', precio: null, desc: 'Rosas café, calabacitas y follaje plateado.', foto: 'img/04-ramo-otonal-calabacitas-con-QR.jpg', color: 'colorido', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Orquídeas y gerberas', precio: null, desc: 'Arreglo con orquídeas, gerberas y margaritas.', foto: 'img/05-arreglo-orquideas-y-gerberas-marca-agua.jpg', color: 'colorido', flores: ['orquídeas', 'gerberas'], tipo: 'arreglo especial'},
+  {nombre: 'Estrella rosa', precio: null, desc: 'Estrella de gerberas y rosas en tonos rosa.', foto: 'img/06-estrella-gerberas-rosa-marca-agua.jpg', color: 'rosa', flores: ['gerberas', 'rosas'], tipo: 'arreglo especial'},
+  {nombre: 'Naranja y calabacitas', precio: null, desc: 'Gerberas naranja, hortensia blanca y calabacitas en papel amarillo.', foto: 'img/07-ramo-naranja-calabacitas-papel-amarillo.jpg', color: 'colorido', flores: ['gerberas', 'hortensias'], tipo: 'ramo'},
+  {nombre: 'Girasoles durazno', precio: null, desc: 'Girasoles y gerberas amarillas en papel durazno.', foto: 'img/08-ramo-girasoles-papel-durazno.jpg', color: 'amarillo', flores: ['girasoles', 'gerberas'], tipo: 'ramo'},
+  {nombre: 'Hortensia y azules', precio: null, desc: 'Hortensia blanca con flores azules y rosas.', foto: 'img/09-ramo-hortensia-blanca-flores-azules.jpg', color: 'rosa', flores: ['hortensias'], tipo: 'ramo'},
+  {nombre: 'Rosas rosa y blancas', precio: null, desc: 'Rosas rosas y blancas con lisianthus.', foto: 'img/10-ramo-rosas-rosa-y-blancas.jpg', color: 'rosa', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Girasoles estampado', precio: null, desc: 'Girasoles y pompones blancos en papel amarillo estampado.', foto: 'img/11-ramo-girasoles-papel-amarillo-estampado-a.jpg', color: 'amarillo', flores: ['girasoles', 'crisantemos'], tipo: 'ramo'},
+  {nombre: 'Ramo de carritos', precio: null, desc: 'Ramo con carritos de juguete y flores blancas en papel azul.', foto: 'img/12-ramo-carritos-papel-azul.jpg', color: 'colorido', flores: ['crisantemos'], tipo: 'arreglo especial'},
+  {nombre: 'Rosas amarillas y lilas', precio: null, desc: 'Rosas amarillas y lilas con eucalipto.', foto: 'img/13-ramo-rosas-amarillas-y-lilas.jpg', color: 'amarillo', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Girasoles lila', precio: null, desc: 'Girasoles con flores rosas en papel lila.', foto: 'img/14-ramo-girasoles-papel-lila.jpg', color: 'amarillo', flores: ['girasoles'], tipo: 'ramo'},
+  {nombre: 'Amarillo y lila', precio: null, desc: 'Rosas amarillas con crisantemos lila.', foto: 'img/15-ramo-rosas-amarillas-crisantemo-lila.jpg', color: 'amarillo', flores: ['rosas', 'crisantemos'], tipo: 'ramo'},
+  {nombre: 'Lilis amarillas', precio: null, desc: 'Lilis amarillas con flores lila y blancas.', foto: 'img/16-ramo-lilis-amarillas.jpg', color: 'amarillo', flores: ['lilis'], tipo: 'ramo'},
+  {nombre: 'Girasoles y lilis', precio: null, desc: 'Girasoles y lilis amarillas en papel amarillo.', foto: 'img/17-ramo-girasoles-y-lilis.jpg', color: 'amarillo', flores: ['girasoles', 'lilis'], tipo: 'ramo'},
+  {nombre: 'Girasoles y rosas', precio: null, desc: 'Girasoles con rosas rosas y blancas.', foto: 'img/18-ramo-girasoles-rosas-papel-amarillo.jpg', color: 'amarillo', flores: ['girasoles', 'rosas'], tipo: 'ramo'},
+  {nombre: 'Amarillo y rosa encaje', precio: null, desc: 'Crisantemos y rosas amarillas en papel de encaje.', foto: 'img/19-ramo-amarillo-y-rosa-papel-encaje.jpg', color: 'amarillo', flores: ['crisantemos', 'rosas'], tipo: 'ramo'},
+  {nombre: 'Rosas inglesas', precio: null, desc: 'Rosas inglesas durazno con eucalipto.', foto: 'img/20-ramo-rosas-inglesas-durazno.jpg', color: 'rosa', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Coral', precio: null, desc: 'Rosas coral y rojas con flores amarillas.', foto: 'img/21-ramo-coral-y-rojo-en-coche.jpg', color: 'colorido', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Alstroemerias rosa', precio: null, desc: 'Alstroemerias rosas con follaje verde.', foto: 'img/22-ramo-alstroemerias-rosa.jpg', color: 'rosa', flores: ['alstroemerias'], tipo: 'ramo'},
+  {nombre: 'Gerberas y pompones', precio: null, desc: 'Gerberas rosas con pompones blancos.', foto: 'img/23-ramo-gerberas-y-crisantemos-blancos.jpg', color: 'rosa', flores: ['gerberas', 'crisantemos'], tipo: 'ramo'},
+  {nombre: 'Rosas rosa', precio: null, desc: 'Rosas rosas y crema con eucalipto.', foto: 'img/24-ramo-rosas-rosa-en-coche.jpg', color: 'rosa', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Lilis rosa', precio: null, desc: 'Lilis rosas con rosas y flores blancas.', foto: 'img/25-ramo-lilis-rosa-papel-blanco.jpg', color: 'rosa', flores: ['lilis'], tipo: 'ramo'},
+  {nombre: 'Florero fucsia y lila', precio: null, desc: 'Florero de rosas fucsia y lila con flores blancas.', foto: 'img/26-florero-rosas-fucsia-y-lila.jpg', color: 'rosa', flores: ['rosas'], tipo: 'florero'},
+  {nombre: 'Rojo y lilis', precio: null, desc: 'Rosas rojas y rosas con lilis rosas.', foto: 'img/27-ramo-rosas-rojas-y-lilis-rosa.jpg', color: 'rojo', flores: ['rosas', 'lilis'], tipo: 'ramo'},
+  {nombre: 'Lilis coral', precio: null, desc: 'Lilis rosas y rosas coral.', foto: 'img/28-ramo-lilis-rosa-y-coral.jpg', color: 'rosa', flores: ['lilis', 'rosas'], tipo: 'ramo'},
+  {nombre: 'Gerberas fucsia', precio: null, desc: 'Gerberas fucsia con rosas y nube.', foto: 'img/29-ramo-gerberas-fucsia.jpg', color: 'rosa', flores: ['gerberas', 'rosas'], tipo: 'ramo'},
+  {nombre: 'Rosas salmón y lilis', precio: null, desc: 'Rosas salmón con lilis en papel lila.', foto: 'img/30-ramo-rosas-salmon-y-lilis-papel-lila.jpg', color: 'rosa', flores: ['rosas', 'lilis'], tipo: 'ramo'},
+  {nombre: 'Peonías', precio: null, desc: 'Peonías rosas en papel rosa fuerte.', foto: 'img/31-ramo-peonias-papel-rosa-fuerte.jpg', color: 'rosa', flores: ['peonías'], tipo: 'ramo'},
+  {nombre: 'Rosas palo de rosa fuerte', precio: null, desc: 'Rosas palo de rosa en papel rosa fuerte.', foto: 'img/32-ramo-rosas-palo-de-rosa-papel-rosa-fuerte.jpg', color: 'rosa', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Rosas crema', precio: null, desc: 'Rosas crema y rosas con perritos blancos.', foto: 'img/33-ramo-rosas-crema-y-blancas.jpg', color: 'rosa', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Gerberas durazno', precio: null, desc: 'Gerberas durazno y rosas en papel rosa.', foto: 'img/34-ramo-gerberas-durazno-papel-rosa.jpg', color: 'rosa', flores: ['gerberas'], tipo: 'ramo'},
+  {nombre: 'Girasoles y pompones', precio: null, desc: 'Girasoles y pompones blancos en papel amarillo estampado.', foto: 'img/35-ramo-girasoles-papel-amarillo-estampado-b.jpg', color: 'amarillo', flores: ['girasoles', 'crisantemos'], tipo: 'ramo'},
+  {nombre: 'Exótico', precio: null, desc: 'Ave del paraíso, gerberas y flores secas.', foto: 'img/36-ramo-exotico-ave-del-paraiso.jpg', color: 'colorido', flores: ['ave del paraíso', 'gerberas'], tipo: 'ramo'},
+  {nombre: 'Rosas rojas, detalle', precio: null, desc: 'Rosas rojas en papel negro, de cerca.', foto: 'img/37-acercamiento-rosas-rojas-papel-negro.jpg', color: 'rojo', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Rosas rojas en negro', precio: null, desc: 'Rosas rojas en papel negro.', foto: 'img/38-ramo-rosas-rojas-papel-negro.jpg', color: 'rojo', flores: ['rosas'], tipo: 'ramo'},
+  {nombre: 'Rosas rojas y lilis, detalle', precio: null, desc: 'Rosas rojas con lilis y alstroemerias, de cerca.', foto: 'img/39-acercamiento-rosas-rojas-y-lilis.jpg', color: 'rojo', flores: ['rosas', 'lilis'], tipo: 'florero'},
+  {nombre: 'Florero rojo', precio: null, desc: 'Florero de rosas rojas con lilis.', foto: 'img/40-florero-rosas-rojas-y-lilis.jpg', color: 'rojo', flores: ['rosas', 'lilis'], tipo: 'florero'}
 ];
+
+// Filtros del mercadito: el orden y el texto de cada botón.
+const FILTRO_COLORES = [['rosa', 'Rosa y pastel'], ['amarillo', 'Amarillo'], ['rojo', 'Rojo'], ['colorido', 'Colorido']];
+const FILTRO_FLORES = [['rosas', 'Rosas'], ['girasoles', 'Girasoles'], ['gerberas', 'Gerberas'], ['lilis', 'Lilis'], ['crisantemos', 'Crisantemos'], ['peonías', 'Peonías'], ['hortensias', 'Hortensias'], ['alstroemerias', 'Alstroemerias'], ['orquídeas', 'Orquídeas'], ['ave del paraíso', 'Ave del paraíso']];
 
 // Tarjetas de la página Eventos.
 const EVENTOS = [
@@ -1172,15 +1513,34 @@ function fotoRamo(w, h, colores, nombre, fondo) {
 
 // ---------- INICIO: carrusel ----------
 const pista = $('#pista');
-pista.innerHTML = FOTOS_CARRUSEL.map((f, i) =>
-  `<div class="slide"><img src="${f.foto || fotoRamo(1600, 900, f.colores, 'foto-carrusel-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB')}" alt="Ramo ${i + 1}"></div>`).join('');
+pista.innerHTML = FOTOS_CARRUSEL.map(f =>
+  `<div class="slide" style="background:${f.fondo}"><div class="collage">${f.fotos.map(src => `<img src="${src}" alt="Ramo ${f.titulo.toLowerCase()}">`).join('')}</div></div>`).join('');
 const slides = [...pista.children];
 $('#puntos').innerHTML = slides.map((_, i) => `<button type="button" aria-label="Foto ${i + 1}"></button>`).join('');
 const puntos = [...$('#puntos').children];
-const actual = () => Math.round(pista.scrollLeft / pista.clientWidth);
-const ir = i => { i = (i + slides.length) % slides.length; pista.scrollTo({left: slides[i].offsetLeft, behavior: 'smooth'}); };
-const marcarPunto = () => puntos.forEach((b, i) => b.setAttribute('aria-current', i === actual()));
+const actual = () => Math.max(0, Math.min(slides.length - 1, Math.round(pista.scrollLeft / (pista.clientWidth || 1)) || 0));
+const ir = i => {   // al dar la vuelta (del último al primero) salta directo, sin barrer todas las fotos
+  const salto = Math.abs(i - actual()) > 1 || i < 0 || i >= slides.length;
+  i = (i + slides.length) % slides.length;
+  pista.scrollTo({left: slides[i].offsetLeft, behavior: salto ? 'auto' : 'smooth'});
+};
+const marcarPunto = () => {
+  puntos.forEach((b, i) => b.setAttribute('aria-current', i === actual()));
+  const f = FOTOS_CARRUSEL[actual()];
+  const n = PRODUCTOS.filter(x => x.color === f.color).length;
+  $('#heroColor').textContent = f.titulo + ' · ' + n + ' ramos';
+  $('#verMercadito').textContent = f.boton;
+};
 pista.addEventListener('scroll', marcarPunto, {passive: true});
+// VELOCITY TILT: al pasar de color, las fotos se ladean según la velocidad y se enderezan solas
+{ let ultX = pista.scrollLeft, ultT = performance.now(), ladeo = 0, corriendo = false;
+  const paso = () => { ladeo *= .82; if (Math.abs(ladeo) < .05) { ladeo = 0; corriendo = false; } pista.style.setProperty('--ladeo', ladeo.toFixed(2) + 'deg'); if (corriendo) requestAnimationFrame(paso); };
+  pista.addEventListener('scroll', () => {
+    const t = performance.now(), v = (pista.scrollLeft - ultX) / Math.max(8, t - ultT); ultX = pista.scrollLeft; ultT = t;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    ladeo = Math.max(-5, Math.min(5, ladeo * .5 + -v * 2.2));
+    if (!corriendo) { corriendo = true; requestAnimationFrame(paso); }
+  }, {passive: true}); }
 puntos.forEach((b, i) => b.addEventListener('click', () => ir(i)));
 $('#ant').addEventListener('click', () => ir(actual() - 1));
 $('#sig').addEventListener('click', () => ir(actual() + 1));
@@ -1191,29 +1551,335 @@ const pausar = () => pausaCarrusel = Date.now() + 8000;
 const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!sinMovimiento) setInterval(() => { if (Date.now() > pausaCarrusel && $('#inicio').classList.contains('activa') && !document.hidden) ir(actual() + 1); }, SEGUNDOS_CARRUSEL * 1000);
 marcarPunto();
-$('#verMercadito').addEventListener('click', () => $('#mercadito').scrollIntoView({behavior: sinMovimiento ? 'auto' : 'smooth'}));
+$('#verMercadito').addEventListener('click', () => {   // abre el mercadito ya filtrado por el color de la foto
+  filtroColor = FOTOS_CARRUSEL[actual()].color; filtroFlor = ''; soloFavoritos = false;
+  if (textoBusqueda || cajaBuscar.classList.contains('abierta')) { textoBusqueda = campo.value = ''; cajaBuscar.classList.remove('abierta'); cruzar(btnBuscar, false); }
+  pintarProductos();
+  $('#mercadito').scrollIntoView({behavior: sinMovimiento ? 'auto' : 'smooth'});
+});
 
 // ---------- INICIO: el mercadito ----------
 const pesos = v => '$' + v.toLocaleString('es-MX');
+let filtroColor = '', filtroFlor = '';               // '' = todos
+let textoBusqueda = '', soloFavoritos = false;
+const pasa = (x, c, f) => (!c || x.color === c) && (!f || (x.flores || []).includes(f));
+// SEARCH EXPAND: busca en el nombre, la descripción, las flores y el color, sin importar acentos
+const sinAcentos = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const nombreColor = Object.fromEntries(FILTRO_COLORES);
+const coincide = x => !textoBusqueda || sinAcentos([x.nombre, x.desc, (x.flores || []).join(' '), nombreColor[x.color] || ''].join(' ')).includes(sinAcentos(textoBusqueda));
+const extra = x => coincide(x) && (!soloFavoritos || favoritos.has(x.foto || x.nombre));
+
+// LIQUID HEART: los favoritos se guardan en este navegador (si el navegador lo permite)
+let favoritos = new Set();
+try { favoritos = new Set(JSON.parse(localStorage.getItem('floreria-favoritos') || '[]')); } catch (e) {}
+const guardarFavoritos = () => { try { localStorage.setItem('floreria-favoritos', JSON.stringify([...favoritos])); } catch (e) {} };
+const RUTA_CORAZON = 'M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.6 4.4 7.1-1.7 4.8-9.2 9.4-9.2 9.4z';
+const corazon = (clave, id) => `<button type="button" class="corazon" data-fav="${clave}" aria-pressed="${favoritos.has(clave)}" aria-label="Guardar en favoritos">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="cz-${id}"><path d="${RUTA_CORAZON}"/></clipPath></defs>
+  <g clip-path="url(#cz-${id})"><g class="nivel"><path class="ola" d="M-24 2q6-2.6 12 0t12 0t12 0t12 0V26H-24z"/></g></g>
+  <path d="${RUTA_CORAZON}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>`;
+
+// PULSE TO CONFIRM y TOGGLE SQUASH: se reinician cada vez que se piden
+const animar = (el, clase, ms) => { if (sinMovimiento || !el) return; el.classList.remove(clase); void el.offsetWidth; el.classList.add(clase); clearTimeout(el['t' + clase]); el['t' + clase] = setTimeout(() => el.classList.remove(clase), ms); };
+
+// ---------- FILTROS (HICK'S LAW: a la vista solo las flores con más ramos; el resto en "Más flores") ----------
+const FLORES_A_LA_VISTA = 5;   // cuántas flores se ven sin abrir "Más flores"
+const cuenta = v => PRODUCTOS.filter(x => (x.flores || []).includes(v)).length;
+const floresOrden = [...FILTRO_FLORES].sort((a, b) => cuenta(b[0]) - cuenta(a[0]));
+const floresVista = floresOrden.slice(0, FLORES_A_LA_VISTA), floresMas = floresOrden.slice(FLORES_A_LA_VISTA);
+const flecha = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const chip = (grupo, valor, texto) => `<button type="button" class="chip" data-grupo="${grupo}" data-valor="${valor}">${texto}</button>`;
+$('#chipsColor').innerHTML = '<span class="pastilla" aria-hidden="true"></span>' + chip('color', '', 'Todos') + FILTRO_COLORES.map(([v, t]) => chip('color', v, t)).join('');
+$('#chipsFlor').innerHTML = '<span class="pastilla" aria-hidden="true"></span>' + chip('flor', '', 'Todas') + floresVista.map(([v, t]) => chip('flor', v, t)).join('') +
+  (floresMas.length ? `<button type="button" class="chip mas" aria-haspopup="true" aria-expanded="false"><span>Más flores</span>${flecha}</button>` : '');
+const menu = document.createElement('div');
+menu.className = 'menu-flores'; menu.hidden = true; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'Más flores');
+menu.innerHTML = floresMas.map(([v, t]) => chip('flor', v, t).replace('class="chip"', 'class="op"')).join('');
+$('#filtros').appendChild(menu);
+const botonMas = $('#chipsFlor .mas');
+
+// TAP PILL GLIDE: la pastilla verde va detrás del botón elegido y se desliza al nuevo
+function moverPastilla(fila, sinAnimar) {
+  const p = fila.querySelector('.pastilla'), b = fila.querySelector('.chip[aria-pressed=true]');
+  if (!p || !b || !fila.offsetParent) return;
+  fila.classList.add('con-pastilla');
+  if (sinAnimar || sinMovimiento) p.style.transition = 'none';
+  p.style.width = b.offsetWidth + 'px'; p.style.height = b.offsetHeight + 'px';
+  p.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+  if (p.style.transition === 'none') { void p.offsetWidth; p.style.transition = ''; }
+  // en celular la fila se desliza para que el elegido quede a la vista
+  if (fila.scrollWidth > fila.clientWidth + 2) {
+    const izq = b.offsetLeft - 16, der = b.offsetLeft + b.offsetWidth - fila.clientWidth + 16;
+    if (fila.scrollLeft > izq) fila.scrollTo({left: izq, behavior: sinMovimiento ? 'auto' : 'smooth'});
+    else if (fila.scrollLeft < der) fila.scrollTo({left: der, behavior: sinMovimiento ? 'auto' : 'smooth'});
+  }
+}
+function pintarFiltros() {
+  const marca = (b, activo, hay) => { b.setAttribute('aria-pressed', activo); b.disabled = !hay; };
+  document.querySelectorAll('#chipsColor .chip').forEach(b => { const v = b.dataset.valor; marca(b, filtroColor === v, !v || PRODUCTOS.some(x => pasa(x, v, filtroFlor) && extra(x))); });
+  document.querySelectorAll('#chipsFlor .chip:not(.mas), .menu-flores .op').forEach(b => { const v = b.dataset.valor; marca(b, filtroFlor === v, !v || PRODUCTOS.some(x => pasa(x, filtroColor, v) && extra(x))); });
+  if (botonMas) {   // si la flor elegida está en "Más flores", el botón muestra su nombre
+    const oculta = floresMas.find(([v]) => v === filtroFlor);
+    botonMas.querySelector('span').textContent = oculta ? oculta[1] : 'Más flores';
+    botonMas.setAttribute('aria-pressed', !!oculta);
+  }
+  requestAnimationFrame(() => { moverPastilla($('#chipsColor')); moverPastilla($('#chipsFlor')); });
+}
+// ORIGIN-AWARE MENU: se abre pegado al botón y crece desde él
+function abrirMenu(conTeclado) {
+  menu.hidden = false; botonMas.setAttribute('aria-expanded', 'true');
+  const caja = $('#filtros').getBoundingClientRect(), b = botonMas.getBoundingClientRect();
+  const ancho = menu.offsetWidth, alto = menu.offsetHeight;
+  let x = b.left - caja.left; x = Math.max(0, Math.min(x, document.documentElement.clientWidth - 16 - caja.left - ancho));
+  const arriba = b.bottom + alto + 12 > innerHeight && b.top - alto - 8 > 70;   // si no cabe abajo, se abre hacia arriba
+  const y = arriba ? b.top - caja.top - alto - 8 : b.bottom - caja.top + 8;
+  menu.style.left = x + 'px'; menu.style.top = y + 'px';
+  menu.style.transformOrigin = `${b.left - caja.left - x + b.width / 2}px ${arriba ? alto : 0}px`;
+  requestAnimationFrame(() => menu.classList.add('abierto'));
+  if (conTeclado) (menu.querySelector('[aria-pressed=true]') || menu.querySelector('.op:not(:disabled)'))?.focus({preventScroll: true});
+}
+function cerrarMenu(regresar) {
+  if (menu.hidden) return;
+  menu.classList.remove('abierto'); botonMas.setAttribute('aria-expanded', 'false');
+  setTimeout(() => { if (!menu.classList.contains('abierto')) menu.hidden = true; }, sinMovimiento ? 0 : 200);
+  if (regresar) botonMas.focus();
+}
+document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !botonMas.contains(e.target)) cerrarMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(true); });
+$('#chipsFlor').addEventListener('scroll', () => cerrarMenu(), {passive: true});
+
+$('#filtros').addEventListener('click', e => {
+  if (e.target.closest('.mas')) { animar(botonMas, 'squash', 320); menu.hidden ? abrirMenu(e.detail === 0) : cerrarMenu(); return; }
+  const b = e.target.closest('.chip, .op'); if (!b || b.disabled) return;
+  if (b.dataset.grupo === 'color') filtroColor = b.dataset.valor; else filtroFlor = b.dataset.valor;
+  const deMenu = b.classList.contains('op');
+  if (deMenu) cerrarMenu();
+  pintarProductos();
+  const visible = deMenu ? botonMas : b;
+  animar(visible, 'squash', 320);                         // TOGGLE SQUASH al tocar
+  setTimeout(() => animar(visible, 'pulso', 470), 180);   // PULSE TO CONFIRM cuando la pastilla llega
+});
+
+// ---------- Buscar y favoritos ----------
+const cajaBuscar = $('#buscar'), campo = $('#campoBuscar'), btnBuscar = $('#btnBuscar'), btnFavs = $('#verFavoritos');
+const cruzar = (boton, abierto) => { boton.querySelectorAll('.icono').forEach((ic, i) => ic.classList.toggle('fuera', abierto ? i === 0 : i === 1)); };   // CROSSFADE ICONS WITH BLUR
+function abrirBusqueda() { cajaBuscar.classList.add('abierta'); cruzar(btnBuscar, true); btnBuscar.setAttribute('aria-label', 'Borrar búsqueda'); campo.tabIndex = 0; setTimeout(() => campo.focus({preventScroll: true}), sinMovimiento ? 0 : 60); }
+function cerrarBusqueda() { cajaBuscar.classList.remove('abierta'); cruzar(btnBuscar, false); btnBuscar.setAttribute('aria-label', 'Buscar un ramo'); campo.tabIndex = -1; campo.blur(); if (textoBusqueda) { textoBusqueda = campo.value = ''; pintarProductos(); } }
+btnBuscar.addEventListener('click', () => cajaBuscar.classList.contains('abierta') ? cerrarBusqueda() : abrirBusqueda());
+campo.addEventListener('input', () => { textoBusqueda = campo.value.trim(); pintarProductos(); });
+campo.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarBusqueda(); if (e.key === 'Enter') campo.blur(); });
+campo.addEventListener('blur', () => { if (!campo.value) setTimeout(() => { if (document.activeElement !== campo && !campo.value) cerrarBusqueda(); }, 150); });
+btnFavs.addEventListener('click', () => { soloFavoritos = !soloFavoritos; pintarProductos(); animar(btnFavs, 'squash', 320); });
+function pintarFavs() {
+  const n = PRODUCTOS.filter(x => favoritos.has(x.foto || x.nombre)).length;
+  if (!n && soloFavoritos) soloFavoritos = false;
+  btnFavs.disabled = !n;
+  btnFavs.setAttribute('aria-pressed', soloFavoritos);
+  btnFavs.querySelector('.num').textContent = n;
+  cruzar(btnFavs, soloFavoritos);
+}
+
+// ---------- Las tarjetas ----------
+let listaActual = [];   // los ramos que se ven ahora (para pasar de uno a otro en grande)
+const revelar = !sinMovimiento;   // REVEAL WITH MASKS: cada tarjeta se destapa al llegar a la pantalla
+let revisando = false;
+function revisarRevela() {
+  revisando = false; let k = 0;
+  document.querySelectorAll('#productos .prod.revela:not(.visto)').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= 0) { el.classList.remove('revela'); return; }            // ya quedó arriba: sin animación
+    if (r.top > innerHeight * .94 || !el.offsetParent) return;               // todavía abajo (o en otra pestaña)
+    el.style.transitionDelay = Math.min(k++, 6) * 60 + 'ms'; el.classList.add('visto');
+    setTimeout(() => { el.classList.remove('revela', 'visto'); el.style.transitionDelay = ''; }, 900);
+  });
+}
+const pedirRevela = () => { if (!revisando) { revisando = true; requestAnimationFrame(revisarRevela); } };
+if (revelar) { addEventListener('scroll', pedirRevela, {passive: true}); addEventListener('resize', pedirRevela); addEventListener('hashchange', () => setTimeout(pedirRevela, 50)); }
+// SKELETON HANDOFF: la foto aparece encima del hueco cuando ya cargó
+const alCargar = img => { const f = img.closest('.foto'); if (img.complete && img.naturalWidth) f.classList.add('lista'); else img.addEventListener('load', () => f.classList.add('lista'), {once: true}); img.addEventListener('error', () => f.classList.add('lista'), {once: true}); };
 function pintarProductos() {
-  $('#productos').innerHTML = PRODUCTOS.map((x, i) => `
-    <article class="prod">
-      <img src="${x.foto || fotoRamo(800, 1000, x.colores, 'ramo-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB')}" alt="Ramo ${x.nombre}">
+  pintarFavs();
+  pintarFiltros();
+  const lista = PRODUCTOS.map((x, i) => [x, i]).filter(([x]) => pasa(x, filtroColor, filtroFlor) && extra(x));
+  listaActual = lista.map(([, i]) => i);
+  $('#cuantos').textContent = (lista.length === 1 ? '1 ramo' : lista.length + ' ramos') + (soloFavoritos ? ' en tus favoritos' : '') + (textoBusqueda ? ` con "${textoBusqueda}"` : '');
+  $('#productos').innerHTML = lista.length ? lista.map(([x, i]) => `
+    <article class="prod${revelar ? ' revela' : ''}" data-i="${i}">
+      <div class="foto"><img loading="lazy" src="${x.foto || fotoRamo(800, 1000, x.colores, 'ramo-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB')}" alt="Ramo ${x.nombre}">${corazon(x.foto || x.nombre, 'p' + i)}</div>
       <div>
-        <h3>${x.nombre}</h3>
+        <h3><button type="button" class="ver">${x.nombre}</button></h3>
         <p>${x.desc}</p>
-        <div class="pie"><span class="precio">${pesos(x.precio)}</span>
-          <a class="btn" target="_blank" rel="noopener" href="${wa(`Hola, quiero pedir el ramo "${x.nombre}" (${pesos(x.precio)}). ¿Está disponible?`)}">${iconoWA}Pedir por WhatsApp</a></div>
+        <div class="pie">${precioDe(x)}
+          <a class="btn" target="_blank" rel="noopener" href="${pedido(x)}">${iconoWA}Pedir por WhatsApp</a></div>
       </div>
-    </article>`).join('');
+    </article>`).join('') : `<p class="vacio">${soloFavoritos || textoBusqueda ? 'No hay ramos con esa búsqueda o en tus favoritos con estos filtros.' : 'No hay ramos con esa combinación. Prueba con otro color o flor.'}</p>`;
+  document.querySelectorAll('#productos .foto img').forEach(alCargar);
+  if (revelar) pedirRevela();
   $('#listaEventos').innerHTML = EVENTOS.map((x, i) => `
     <article class="evento">
       <img src="${x.foto || fotoRamo(1600, 1000, x.colores, 'evento-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB')}" alt="${x.titulo}">
       <div><h3>${x.titulo}</h3><p>${x.texto}</p>
-        <a class="btn claro" target="_blank" rel="noopener" href="${wa(`Hola, quiero cotizar flores para ${x.titulo.toLowerCase()}.`)}">${iconoWA}Cotizar por WhatsApp</a></div>
+        <a class="btn claro magnetico" target="_blank" rel="noopener" href="${wa(`Hola, quiero cotizar flores para ${x.titulo.toLowerCase()}.`)}">${iconoWA}Cotizar por WhatsApp</a></div>
     </article>`).join('');
 }
+const precioDe = x => x.precio != null ? `<span class="precio">${pesos(x.precio)}</span>` : '<span class="precio sin">Precio por confirmar</span>';
+const pedido = x => wa(x.precio != null ? `Hola, quiero pedir el ramo "${x.nombre}" (${pesos(x.precio)}). ¿Está disponible?` : `Hola, quiero pedir el ramo "${x.nombre}". ¿Está disponible y cuánto cuesta?`);
+
+// LIQUID HEART: tocar el corazón lo llena (o lo vacía) y lo guarda en favoritos
+document.addEventListener('click', e => {
+  const c = e.target.closest('.corazon'); if (!c) return;
+  e.stopPropagation();
+  const clave = c.dataset.fav, ahora = !favoritos.has(clave);
+  ahora ? favoritos.add(clave) : favoritos.delete(clave);
+  guardarFavoritos();
+  document.querySelectorAll('.corazon').forEach(o => { if (o.dataset.fav !== clave) return;
+    o.setAttribute('aria-pressed', ahora); o.setAttribute('aria-label', ahora ? 'Quitar de favoritos' : 'Guardar en favoritos');
+    if (!sinMovimiento) { o.classList.add('llenando'); clearTimeout(o.tLiq); o.tLiq = setTimeout(() => o.classList.remove('llenando'), 900); }
+    animar(o, 'pop', 460); if (ahora) animar(o, 'pulso', 470); });
+  if (soloFavoritos && !ahora) pintarProductos(); else { pintarFavs(); pintarFiltros(); }
+  animar(btnFavs, 'pulso', 470);
+}, true);
+
+// BUTTON TO PROGRESS: todos los botones de WhatsApp. El chat se abre igual; el botón muestra que algo pasa.
+document.addEventListener('click', e => {
+  const b = e.target.closest('a.btn[href^="https://wa.me"]'); if (!b || b.classList.contains('enviando')) return;
+  const antes = b.innerHTML, ancho = b.offsetWidth;
+  b.style.width = ancho + 'px';
+  b.classList.add('enviando');
+  b.innerHTML = `<span class="listo">${ancho < 170 ? 'Abriendo…' : 'Abriendo WhatsApp…'}</span>`;
+  setTimeout(() => { b.innerHTML = '<span class="listo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Listo</span>'; animar(b, 'pulso', 470); }, sinMovimiento ? 300 : 750);
+  setTimeout(() => { b.classList.remove('enviando'); b.innerHTML = antes; b.style.width = ''; }, 2600);
+});
 pintarProductos();
+addEventListener('resize', () => { moverPastilla($('#chipsColor'), true); moverPastilla($('#chipsFlor'), true); cerrarMenu(); });
+if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') document.fonts.ready.then(() => { moverPastilla($('#chipsColor'), true); moverPastilla($('#chipsFlor'), true); });
+
+// ---------- EL RAMO EN GRANDE: EXPAND THE SAME ELEMENT + STAGE THE FOCUS ----------
+// La foto de la tarjeta crece hasta su lugar en grande; lo de atrás se borra un poco para enfocar el ramo.
+// Desliza la foto (o usa las flechas) para pasar al ramo de al lado: en el primero y el último se estira
+// y regresa (RUBBER BAND PAST THE EDGE) y se ladea según qué tan rápido la mueves (VELOCITY TILT).
+const D = {caja: $('#detalle'), img: $('#dImg'), foto: $('#dFoto')};
+let enGrande = -1, origen = null, focoAntes = null;
+function llenarDetalle(i) {
+  const x = PRODUCTOS[i]; enGrande = i;
+  D.img.src = x.foto || fotoRamo(800, 1000, x.colores, 'ramo-' + (i + 1) + '.jpg', '#F9F3EB'); D.img.alt = 'Ramo ' + x.nombre;
+  D.foto.querySelector('.corazon')?.remove();
+  D.foto.insertAdjacentHTML('beforeend', corazon(x.foto || x.nombre, 'd'));
+  $('#dColor').textContent = nombreColor[x.color] || '';
+  $('#dTitulo').textContent = x.nombre;
+  $('#dDesc').textContent = x.desc;
+  $('#dFlores').innerHTML = (x.flores || []).map(f => `<span>${(FILTRO_FLORES.find(([v]) => v === f) || [f, f])[1]}</span>`).join('');
+  $('#dPie').innerHTML = precioDe(x) + `<a class="btn magnetico" target="_blank" rel="noopener" href="${pedido(x)}">${iconoWA}Pedir por WhatsApp</a>`;
+  const k = listaActual.indexOf(i);
+  $('#dAnt').disabled = k <= 0; $('#dSig').disabled = k < 0 || k >= listaActual.length - 1;
+  $('#dPista').textContent = listaActual.length > 1 ? `Ramo ${k + 1} de ${listaActual.length}` + (matchMedia('(pointer:coarse)').matches ? ' · desliza la foto para ver otro' : '') : '';
+}
+const imgDeTarjeta = i => document.querySelector(`#productos .prod[data-i="${i}"] .foto`);
+function vuela(desde, alReves, listo) {   // FLIP: la foto viaja entre la tarjeta y su lugar en grande
+  const a = desde.getBoundingClientRect(), b = D.img.getBoundingClientRect();
+  if (sinMovimiento || !a.width || !b.width) { listo && listo(); return; }
+  const inv = `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`;
+  D.img.style.transition = 'none';
+  D.img.style.transform = alReves ? 'none' : inv;
+  void D.img.offsetWidth;
+  D.img.style.transition = 'transform .38s cubic-bezier(.2,.8,.2,1), border-radius .38s';
+  D.img.style.transform = alReves ? inv : 'none';
+  const panel = D.caja.querySelector('.panel'); panel.classList.add('volando');
+  setTimeout(() => { panel.classList.remove('volando'); listo && listo(); }, 390);
+}
+function abrirRamo(i) {
+  focoAntes = document.activeElement;
+  llenarDetalle(i);
+  D.caja.hidden = false; document.documentElement.classList.add('sin-scroll');
+  D.foto.style.transform = '';
+  origen = imgDeTarjeta(i);
+  requestAnimationFrame(() => {
+    if (origen) { origen.classList.add('escondida'); vuela(origen, false); }
+    D.caja.classList.add('abierto');
+    D.caja.querySelector('.panel').focus({preventScroll: true});
+  });
+}
+function cerrarRamo() {
+  if (D.caja.hidden) return;
+  const tarjeta = imgDeTarjeta(enGrande), r = tarjeta && tarjeta.getBoundingClientRect();
+  const aLaVista = r && r.bottom > 0 && r.top < innerHeight;
+  D.caja.classList.remove('abierto');
+  const fin = () => { setTimeout(() => { moverCapsula(); moverPastilla($('#chipsColor'), true); moverPastilla($('#chipsFlor'), true); }, 30); D.caja.hidden = true; D.img.style.transform = ''; D.img.style.transition = ''; document.querySelectorAll('.foto.escondida').forEach(f => f.classList.remove('escondida')); document.documentElement.classList.remove('sin-scroll'); (focoAntes && document.contains(focoAntes) ? focoAntes : tarjeta?.closest('.prod')?.querySelector('.ver'))?.focus?.({preventScroll: true}); };
+  if (aLaVista) { document.querySelectorAll('.foto.escondida').forEach(f => f.classList.remove('escondida')); tarjeta.classList.add('escondida'); vuela(tarjeta, true, fin); }
+  else setTimeout(fin, sinMovimiento ? 0 : 250);
+}
+document.addEventListener('click', e => { const f = e.target.closest('#productos .foto, #productos .ver'); if (f && !e.target.closest('.corazon')) abrirRamo(+f.closest('.prod').dataset.i); });
+$('#dCerrar').addEventListener('click', cerrarRamo);
+D.caja.querySelector('.velo').addEventListener('click', cerrarRamo);
+D.caja.addEventListener('keydown', e => {
+  if (e.key === 'Escape') cerrarRamo();
+  if (e.key === 'ArrowRight') pasar(1); if (e.key === 'ArrowLeft') pasar(-1);
+  if (e.key === 'Tab') {   // el foco se queda dentro del ramo en grande
+    const t = [...D.caja.querySelectorAll('button:not(:disabled), a[href]')].filter(el => el.offsetParent);
+    if (e.shiftKey && document.activeElement === t[0]) { e.preventDefault(); t[t.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === t[t.length - 1]) { e.preventDefault(); t[0].focus(); }
+  }
+});
+function pasar(dir, desdeX = 0) {   // al ramo de al lado: la foto sale por un lado y el nuevo entra por el otro
+  const k = listaActual.indexOf(enGrande), j = listaActual[k + dir];
+  if (j === undefined) { rebota(desdeX); return; }
+  const w = D.foto.offsetWidth;
+  if (sinMovimiento) { llenarDetalle(j); return; }
+  D.foto.style.transition = 'transform .2s ease-in, opacity .2s';
+  D.foto.style.transform = `translateX(${-dir * w * 1.1}px) rotate(${-dir * 6}deg)`; D.foto.style.opacity = '0';
+  setTimeout(() => {
+    llenarDetalle(j);
+    D.foto.style.transition = 'none'; D.foto.style.transform = `translateX(${dir * w * .6}px)`; void D.foto.offsetWidth;
+    D.foto.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1), opacity .25s'; D.foto.style.transform = ''; D.foto.style.opacity = '';
+  }, 200);
+}
+function rebota(desdeX) {   // RUBBER BAND: regresa a su lugar con un pequeño rebote
+  if (sinMovimiento) { D.foto.style.transform = ''; return; }
+  D.foto.style.transition = 'transform .45s cubic-bezier(.2,1.5,.4,1)';
+  if (!desdeX) { D.foto.style.transform = 'translateX(0)'; void D.foto.offsetWidth; D.foto.style.transition = 'none'; D.foto.style.transform = 'translateX(14px)'; void D.foto.offsetWidth; D.foto.style.transition = 'transform .45s cubic-bezier(.2,1.5,.4,1)'; }
+  D.foto.style.transform = '';
+}
+$('#dAnt').addEventListener('click', () => pasar(-1));
+$('#dSig').addEventListener('click', () => pasar(1));
+{ // arrastrar la foto en grande
+  let x0 = null, y0 = 0, dx = 0, ultX = 0, ultT = 0, vel = 0, dueño = null, id = null;
+  const elastico = (d, w) => Math.sign(d) * w * .35 * (1 - 1 / (Math.abs(d) / w * 1.6 + 1));   // cuanto más jalas, menos avanza
+  D.foto.addEventListener('pointerdown', e => { if (e.target.closest('.corazon') || (e.pointerType === 'mouse' && e.button)) return; x0 = e.clientX; y0 = e.clientY; dx = 0; vel = 0; ultX = x0; ultT = e.timeStamp; dueño = null; id = e.pointerId; D.foto.style.transition = 'none'; });
+  D.foto.addEventListener('pointermove', e => {
+    if (x0 === null || e.pointerId !== id) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (dueño === null) { if (Math.abs(mx) < 6 && Math.abs(my) < 6) return; dueño = Math.abs(mx) > Math.abs(my) ? 'yo' : 'scroll'; if (dueño === 'yo') D.foto.setPointerCapture(id); }
+    if (dueño !== 'yo') return;
+    const dt = Math.max(1, e.timeStamp - ultT); vel = vel * .6 + (e.clientX - ultX) / dt * .4; ultX = e.clientX; ultT = e.timeStamp;
+    const k = listaActual.indexOf(enGrande), hay = mx > 0 ? k > 0 : k < listaActual.length - 1, w = D.foto.offsetWidth;
+    dx = hay ? mx : elastico(mx, w);
+    const ladeo = sinMovimiento ? 0 : Math.max(-8, Math.min(8, vel * 4));   // VELOCITY TILT
+    D.foto.style.transform = `translateX(${dx}px) rotate(${ladeo}deg)`;
+  });
+  const suelta = e => {
+    if (x0 === null || (e && e.pointerId !== id)) return;
+    const eraMio = dueño === 'yo'; x0 = null; dueño = null;
+    if (!eraMio) return;
+    const w = D.foto.offsetWidth, dir = dx < -w * .22 || vel < -.5 ? 1 : dx > w * .22 || vel > .5 ? -1 : 0;
+    if (dir) pasar(dir, dx); else rebota(dx);
+  };
+  D.foto.addEventListener('pointerup', suelta); D.foto.addEventListener('pointercancel', suelta);
+  D.foto.addEventListener('click', e => { if (Math.abs(dx) > 6) { e.preventDefault(); e.stopPropagation(); } dx = 0; }, true);
+}
+
+// ---------- MAGNETIC BUTTON (solo con mouse): algunos botones se acercan un poco al cursor ----------
+if (!sinMovimiento && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  let iman = null;
+  document.addEventListener('pointermove', e => {
+    const el = e.target.closest && e.target.closest('.magnetico, .flecha');
+    if (iman && iman !== el) { iman.style.translate = ''; iman = null; }
+    if (!el) return;
+    iman = el; el.classList.add('magnetico');
+    const r = el.getBoundingClientRect(), mx = e.clientX - (r.left + r.width / 2), my = e.clientY - (r.top + r.height / 2);
+    el.style.translate = `${Math.max(-8, Math.min(8, mx * .18))}px ${Math.max(-6, Math.min(6, my * .3))}px`;
+  });
+  document.addEventListener('pointerleave', () => { if (iman) { iman.style.translate = ''; iman = null; } });
+}
 
 // ---------- CONTACTO ----------
 $('#waContacto').href = wa('Hola, tengo una pregunta sobre sus flores.');
@@ -1231,7 +1897,6 @@ $('#nombres').addEventListener('click', e => {
   conNombres = !conNombres;
   e.currentTarget.textContent = conNombres ? 'Ocultar nombres de capas' : 'Mostrar nombres de capas';
   pintarCapas(); pintarProductos();
-  pista.querySelectorAll('img').forEach((img, i) => { if (!FOTOS_CARRUSEL[i].foto) img.src = fotoRamo(1600, 900, FOTOS_CARRUSEL[i].colores, 'foto-carrusel-' + (i + 1) + '.jpg', i % 2 ? '#E0E4DA' : '#F9F3EB'); });
 });
 
 // ---------- NOSOTROS: el motor del recorrido ----------
